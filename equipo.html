@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Equipo">
+<title>Equipo ICE Market</title>
+<style>
+html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #eef4ed; overflow: hidden;
+  font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+#board { position: fixed; top: 0; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 7vmin 6vmin 5vmin 6vmin;
+  display: flex; flex-direction: column; }
+#top { display: flex; flex-direction: row; justify-content: space-between; align-items: flex-end; }
+#saludo { font-size: 6.4vmin; font-weight: 700; line-height: 1.1; }
+#negocio { font-size: 3.6vmin; color: #8da9c4; margin-top: 1vmin; }
+#reloj { text-align: right; }
+#hora { font-size: 6.4vmin; font-weight: 700; line-height: 1.1; }
+#fecha { font-size: 3.4vmin; color: #8da9c4; margin-top: 1vmin; }
+#quoteWrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 3vmin 0; }
+#quoteBox { border-left: 1.4vmin solid #f6c453; padding-left: 4vmin; width: 100%; }
+#quote { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-height: 1.28; color: #eef4ed;
+  opacity: 0; transition: opacity 0.7s ease; }
+#quote.on { opacity: 1; }
+#quote.s1 { font-size: 8.6vmin; }
+#quote.s2 { font-size: 7vmin; }
+#quote.s3 { font-size: 5.8vmin; }
+#cards { display: flex; flex-direction: row; }
+.card { flex: 1; background: #13315c; border-radius: 2vmin; padding: 3vmin 3.4vmin; box-sizing: border-box; min-width: 0; }
+#cMeta { margin-right: 2vmin; }
+.lbl { font-size: 3.2vmin; color: #8da9c4; margin-bottom: 1vmin; }
+.val { font-size: 4.4vmin; font-weight: 700; line-height: 1.2; word-wrap: break-word; }
+.star .val { color: #f6c453; }
+.sub { font-size: 3.2vmin; color: #8da9c4; margin-top: 0.8vmin; line-height: 1.2; }
+#hot { position: fixed; top: 0; right: 0; width: 24vmin; height: 24vmin; z-index: 5; }
+
+.overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0b2545; z-index: 20; }
+.hidden { display: none; }
+#pinBox { z-index: 30; text-align: center; padding-top: 8vmin; }
+#pinMsg { font-size: 5vmin; font-weight: 700; padding: 0 6vmin; min-height: 12vmin; }
+#dots { font-size: 9vmin; letter-spacing: 3vmin; height: 12vmin; color: #f6c453; }
+.prow { display: flex; flex-direction: row; justify-content: center; margin-bottom: 2.4vmin; }
+.pbtn { width: 20vmin; height: 14vmin; margin: 0 1.2vmin; background: #13315c; color: #eef4ed; border: 0; border-radius: 2vmin;
+  font-size: 7vmin; font-family: inherit; }
+.pbtn:active { background: #1d4a85; }
+.link { background: none; border: 0; color: #8da9c4; font-size: 4.4vmin; margin-top: 2vmin; padding: 2vmin; font-family: inherit; }
+
+#editor { overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 6vmin 5vmin 10vmin 5vmin; box-sizing: border-box;
+  -webkit-user-select: text; user-select: text; }
+#editor h2 { font-size: 6vmin; margin: 0 0 3vmin 0; }
+#editor label { display: block; font-size: 4vmin; color: #8da9c4; margin: 3.4vmin 0 1vmin 0; }
+#editor input, #editor textarea, #editor select { width: 100%; box-sizing: border-box; background: #13315c; color: #eef4ed;
+  border: 1px solid #2c5282; border-radius: 1.6vmin; padding: 2.4vmin; font-size: 16px; font-family: inherit; }
+#editor textarea { min-height: 22vmin; }
+#fr { min-height: 70vmin; }
+.btn { display: block; width: 100%; box-sizing: border-box; border: 0; border-radius: 2vmin; padding: 3.4vmin; font-size: 4.6vmin;
+  font-weight: 700; font-family: inherit; margin-top: 3vmin; background: #13315c; color: #eef4ed; }
+.btn.main { background: #f6c453; color: #0b2545; }
+#err { color: #ff9b9b; font-size: 4vmin; margin-top: 2vmin; min-height: 5vmin; }
+</style>
+</head>
+<body>
+
+<div id="board">
+  <div id="top">
+    <div>
+      <div id="saludo">Buenos días, equipo</div>
+      <div id="negocio"></div>
+    </div>
+    <div id="reloj">
+      <div id="hora">--:--</div>
+      <div id="fecha"></div>
+    </div>
+  </div>
+  <div id="quoteWrap">
+    <div id="quoteBox"><div id="quote" class="s2"></div></div>
+  </div>
+  <div id="cards">
+    <div class="card" id="cMeta"><div class="lbl">Meta de hoy</div><div class="val" id="vMeta"></div></div>
+    <div class="card star" id="cStar"><div class="lbl">Estrella del día</div><div class="val" id="vStar"></div><div class="sub" id="vWhy"></div></div>
+  </div>
+</div>
+<div id="hot"></div>
+
+<div id="pinBox" class="overlay hidden">
+  <div id="pinMsg"></div>
+  <div id="dots"></div>
+  <div id="pad"></div>
+  <button class="link" id="pinCancel">Cancelar</button>
+</div>
+
+<div id="editor" class="overlay hidden">
+  <h2>Editar pantalla</h2>
+  <label for="eNeg">Nombre del negocio</label>
+  <input id="eNeg" type="text">
+  <label for="eMeta">Meta de hoy</label>
+  <textarea id="eMeta" placeholder="Ejemplo: Cerrar la caja sin diferencias"></textarea>
+  <label for="eStar">Estrella del día (nombre)</label>
+  <input id="eStar" type="text">
+  <label for="eWhy">Por qué (opcional)</label>
+  <input id="eWhy" type="text" placeholder="Ejemplo: Atendió muy bien a todos">
+  <label for="eSeg">Segundos que se ve cada frase</label>
+  <select id="eSeg"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="45">45</option><option value="60">60</option></select>
+  <label for="fr">Frases (una por línea)</label>
+  <textarea id="fr"></textarea>
+  <button class="btn" id="bRestore">Restaurar frases originales</button>
+  <button class="btn" id="bPin">Cambiar PIN</button>
+  <label for="bk">Copia de seguridad</label>
+  <textarea id="bk" placeholder="Pulsa 'Mostrar copia' para guardarla, o pega aquí una copia y pulsa 'Importar copia'"></textarea>
+  <button class="btn" id="bShow">Mostrar copia</button>
+  <button class="btn" id="bImport">Importar copia</button>
+  <div id="err"></div>
+  <button class="btn main" id="bSave">Guardar y cerrar</button>
+  <button class="btn" id="bClose">Cerrar sin guardar</button>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ice_equipo_v1';
+  var FRASES = [
+    'Un cliente bien atendido vuelve; uno ignorado se lo cuenta a todos.',
+    'Saludar con una sonrisa no cuesta nada y vende más que cualquier cartel.',
+    'Cuenta bien, cobra bien, anota todo: una caja en orden protege a todo el equipo.',
+    'Si ves algo fuera de lugar, arréglalo ahora. No esperes a que lo haga otro.',
+    'Un estante ordenado vende solo.',
+    'Los pequeños descuidos de hoy son las pérdidas de fin de mes.',
+    'Pregunta cuando dudes. Un precio mal dado cuesta más que una pregunta.',
+    'El trabajo bien hecho cuando nadie mira es lo que construye un buen negocio.',
+    'Hoy no tiene que ser perfecto. Tiene que ser mejor que ayer.',
+    'Un equipo que se ayuda termina antes y se cansa menos.',
+    'Cada producto bien vendido es un cliente que regresa mañana.',
+    'Llegar a tiempo también es una forma de respetar al equipo.',
+    'Lo que se anota no se olvida; lo que no se anota se pierde.',
+    'Atender con paciencia al cliente difícil es lo que separa a un profesional del resto.',
+    'Cuando hay poco movimiento, es buen momento para ordenar, limpiar y revisar el stock.',
+    'Un error contado a tiempo se arregla. Uno escondido solo crece.',
+    'La constancia vale más que un solo día brillante.',
+    'Cuida el producto como si fuera tuyo: de él salen los sueldos de todos.',
+    'Escucha lo que pide el cliente; a veces te está diciendo qué nos falta.',
+    'Una buena actitud se contagia más rápido que el mal humor.',
+    'Revisa el precio antes de cobrar. Un minuto ahora evita una discusión después.',
+    'Si falta un producto, avísalo hoy. Mañana ya es una venta perdida.',
+    'El orden en la caja es tranquilidad para todos a la hora de cerrar.',
+    'Un "gracias, vuelva pronto" dicho de verdad se recuerda.',
+    'Trabajar con calma también es trabajar rápido.',
+    'Aprende algo nuevo del negocio cada semana: el que sabe más, vale más.',
+    'No hay trabajo pequeño cuando de él depende la confianza del cliente.',
+    'Cuando el día se pone pesado, respira, toma agua y sigue con el siguiente cliente.',
+    'La limpieza le dice a quien entra cómo cuidamos lo que vendemos.',
+    'Un compañero que pide ayuda no es un problema, es una oportunidad de ser equipo.',
+    'La confianza se gana poco a poco y se pierde de golpe. Cuídala en cada vuelto.',
+    'Cumplir lo que le prometes al cliente, aunque sea algo pequeño, hace grande al negocio.',
+    'Si algo no salió bien hoy, quédate con lo aprendido y mañana empieza mejor.',
+    'Lo que vence primero, se vende primero.',
+    'Tu esfuerzo de hoy es la estabilidad del equipo mañana.',
+    'Los buenos hábitos no se notan en un día; se notan en un año.',
+    'Un cliente que se va contento es la mejor publicidad.',
+    'Hacer las cosas bien a la primera ahorra tiempo, dinero y disgustos.',
+    'Gracias por el trabajo de hoy: un negocio es tan bueno como la gente que lo sostiene.'
+  ];
+  var EMPRENDER = [
+    "Empieza con lo que tienes; lo que falta se consigue en el camino.",
+    "Un negocio no nace grande: nace pequeño y bien cuidado.",
+    "Una idea vale poco hasta que alguien paga por ella.",
+    "No esperes el momento perfecto: ajústalo sobre la marcha.",
+    "Un paso pequeño hoy pesa más que un plan perfecto guardado en un cajón.",
+    "Emprender es repetir lo básico hasta que salga bien.",
+    "El primer cliente enseña más que mil planes.",
+    "Lo difícil de emprender no es empezar, es seguir cuando nadie aplaude.",
+    "Los negocios que duran se construyen con días normales.",
+    "Si mejoras un poco cada semana, en un año no te reconocerás.",
+    "La constancia aburrida le gana a la inspiración pasajera.",
+    "No necesitas ganar rápido; necesitas no quebrar mientras aprendes.",
+    "Haz hoy lo que tu yo de dentro de seis meses va a agradecer.",
+    "Un negocio sin rutina depende de la suerte; uno con rutina depende de ti.",
+    "Empezar pequeño no es jugar chico, es aprender barato.",
+    "Cada día que abres la puerta, le ganas a quien solo lo pensó.",
+    "La motivación te arranca; la disciplina te mantiene.",
+    "Lo que repites cada día termina siendo tu negocio.",
+    "Terminar lo que empiezas te distingue de la mayoría.",
+    "Un buen comienzo se mide por lo que aprendes, no por lo que ganas.",
+    "El cliente no compra un producto: compra confianza.",
+    "Quien paga los sueldos es el cliente; trátalo como tal.",
+    "Saber el nombre de tu cliente habitual vale más que un descuento.",
+    "Un cliente fiel cuesta menos que buscar uno nuevo todos los días.",
+    "Resolver rápido el problema de un cliente lo convierte en tu mejor promotor.",
+    "Un reclamo bien atendido fortalece más la relación que una venta sin problemas.",
+    "Escucha lo que el cliente pregunta con frecuencia: ahí hay un producto o un cartel que falta.",
+    "No vendas lo que a ti te gusta; vende lo que tu cliente necesita.",
+    "La primera impresión se forma en los primeros segundos de entrar.",
+    "Un cliente que se siente respetado compra más y discute menos.",
+    "Prometer menos y cumplir más es la mejor estrategia de ventas.",
+    "Lo que el cliente cuenta a sus vecinos pesa más que cualquier anuncio.",
+    "Con un cliente no discutas para tener razón: conversa para encontrar solución.",
+    "Cada queja es un cliente que todavía quiere darte otra oportunidad.",
+    "El mejor servicio es el que el cliente ni siquiera tiene que pedir.",
+    "Atender igual al que compra poco y al que compra mucho forma una reputación sólida.",
+    "El cliente recuerda cómo lo hiciste sentir, no cuánto le rebajaste.",
+    "Si el cliente se va sin comprar, que se vaya con ganas de volver.",
+    "Ofrecer una alternativa cuando falta un producto salva más ventas de las que imaginas.",
+    "La amabilidad no ocupa espacio en el inventario.",
+    "Ganar no es vender mucho; es que sobre dinero después de pagarlo todo.",
+    "Separa el dinero del negocio del dinero personal desde el primer día.",
+    "Lo que no se registra se gasta sin que lo notes.",
+    "Vender sin saber cuánto te cuesta es ganar a ciegas.",
+    "El flujo de caja es el oxígeno del negocio: sin él, ni las buenas ventas te salvan.",
+    "Pagarte un sueldo fijo te enseña si el negocio realmente funciona.",
+    "Cuida cada peso como si fuera el primero que ganaste.",
+    "Un margen pequeño con rotación rápida puede ganarle a un margen grande que se queda en el estante.",
+    "Revisa los gastos pequeños: también se llevan el negocio de a poco.",
+    "No compres hoy lo que no vas a vender pronto: el producto parado es dinero dormido.",
+    "Cuando cambia la tasa, revisa tus precios ese mismo día, no al final de la semana.",
+    "Reponer cuesta más de lo que pagaste antes: calcula tu utilidad con el precio de reponer.",
+    "La deuda cómoda de hoy es la presión de mañana: pídela solo si sabes cómo vas a pagarla.",
+    "Guarda una reserva: los imprevistos llegan siempre sin avisar.",
+    "Un número claro al cierre del día vale más que la sensación de que \"fue buen día\".",
+    "Cobra lo justo, no lo mínimo: tu trabajo y tu riesgo también valen.",
+    "Fiar sin anotar es regalar.",
+    "Ahorrar no es dejar de gastar: es decidir primero para qué es el dinero.",
+    "Las ganancias que no vuelven al negocio no lo hacen crecer.",
+    "Mide el éxito por lo que queda en la caja al final del mes, no por lo que pasó por ella.",
+    "Equivocarse en pequeño es aprender barato; equivocarse en grande es no haber probado antes.",
+    "Un fracaso bien explicado deja de ser fracaso y se vuelve experiencia.",
+    "Los errores se repiten cuando se esconden.",
+    "Pregúntate qué salió mal sin buscar culpables; busca causas.",
+    "Cada negocio que cierra deja una lección para el siguiente.",
+    "Si nunca te equivocas, probablemente no estás intentando nada nuevo.",
+    "La experiencia se paga con tiempo o con dinero: paga con tiempo, leyendo y preguntando.",
+    "Aprende de quien lleva años en el rubro: su error de ayer es tu ahorro de hoy.",
+    "No te quedes en el \"no me salió\": cambia una cosa y vuelve a intentar.",
+    "El orgullo cuesta más que un consejo a tiempo.",
+    "Un mal mes es información, no sentencia.",
+    "Anota lo que aprendiste hoy; mañana ya lo habrás olvidado.",
+    "Probar una idea pequeña esta semana vale más que debatirla durante un mes.",
+    "Mejoran los que ajustan rápido, no los que nunca fallan.",
+    "Cambiar de opinión con datos es inteligencia, no debilidad.",
+    "Lo que hoy te parece un problema enorme, dentro de un año será una anécdota.",
+    "Cuando algo funcione, no lo cambies por aburrimiento; cuando falle, no lo defiendas por orgullo.",
+    "Revisa tus resultados con la misma honestidad con la que miras los de otros.",
+    "Antes de culpar al mercado, revisa tu precio, tu servicio y tu horario.",
+    "Quien aprende a escuchar al negocio encuentra respuestas todos los días.",
+    "Un buen equipo no se forma con órdenes, sino con ejemplo.",
+    "Si quieres puntualidad, sé puntual; si quieres orden, sé ordenado.",
+    "Reconocer a tiempo vale más que corregir tarde.",
+    "Quien se siente valorado cuida el negocio como suyo.",
+    "Las reglas claras evitan los conflictos antes de que empiecen.",
+    "Delegar no es perder el control: es ganar tiempo para lo que solo tú puedes hacer.",
+    "Pagar lo justo y a tiempo es la mejor inversión en lealtad.",
+    "Enseñar cuesta tiempo; no enseñar cuesta errores.",
+    "El respeto dentro del equipo se nota en cómo se trata al cliente.",
+    "Un \"gracias\" sincero al final del día cuesta poco y se recuerda mucho.",
+    "Cuando el equipo falla, pregúntate primero si estuvo bien explicado.",
+    "Elige personas con ganas de aprender antes que gente con experiencia y mala actitud.",
+    "El mal ambiente de trabajo se huele desde que el cliente cruza la puerta.",
+    "Un equipo unido resuelve en minutos lo que uno solo tarda horas.",
+    "Reparte el crédito de los buenos resultados y asume tu parte de los malos.",
+    "La confianza en el equipo se construye con transparencia, no con vigilancia.",
+    "Cada persona del equipo conoce un detalle del negocio que tú no ves: pregúntale.",
+    "Una reunión corta al abrir ahorra mil malentendidos durante el día.",
+    "Los buenos trabajadores se quedan donde los tratan como personas.",
+    "El negocio crece cuando su gente crece.",
+    "Un buen proveedor es un socio: cuídalo, págale a tiempo y te cuidará.",
+    "Compara precios, pero no sacrifiques calidad ni puntualidad por unos pesos.",
+    "Anota cada precio de compra: la memoria se equivoca, el cuaderno no.",
+    "No dependas de un solo proveedor para tus productos más importantes.",
+    "Negocia con respeto: quien siente que pierde, deja de venderte.",
+    "Compra según lo que se vende, no según lo que te gusta o te ofrecen.",
+    "Revisa la mercancía al recibirla; un reclamo después casi nunca se gana.",
+    "Antes de prometerle un producto a un cliente, pregunta cuándo vuelve a llegar.",
+    "Un proveedor que avisa de un problema a tiempo vale más que uno barato que falla.",
+    "Ten siempre un contacto alternativo para cada producto clave.",
+    "Un stock mínimo bien calculado evita ventas perdidas y dinero atrapado.",
+    "Compra poco y a menudo lo que se vence; compra más lo que dura y rota despacio.",
+    "Una buena relación con el proveedor te abre puertas cuando hay escasez.",
+    "No aceptes un producto \"a ver si se vende\" sin preguntarte a quién.",
+    "Calcula el costo real: precio de compra, transporte, merma y tu tiempo.",
+    "La escasez es la mejor prueba de quién es un buen proveedor.",
+    "Un acuerdo claro por escrito evita discusiones largas.",
+    "Antes de comprar en cantidad, prueba con una muestra pequeña.",
+    "Revisa tu inventario antes de salir a comprar, no después.",
+    "Lo que ahorras al comprar bien es ganancia que ya no tienes que vender.",
+    "Un precio es un mensaje: dice cuánto vale lo que ofreces.",
+    "Competir solo por precio es una carrera que gana el que menos cuida su negocio.",
+    "Pon el precio pensando en el costo de reponer, no en el de la última compra.",
+    "Vender barato no es vender bien si al final no queda ganancia.",
+    "Un producto bien presentado se vende por encima de uno tirado en el estante.",
+    "Los productos que más rotan merecen el mejor lugar del estante.",
+    "Un cartel de precio claro vende cuando estás ocupado.",
+    "Los combos pequeños suben la venta sin presionar a nadie.",
+    "Lo que no se ve no se compra: exhibe lo que quieres vender.",
+    "Aprende qué se vende más cada día de la semana y prepárate para ello.",
+    "Vender más no es cobrar a todos lo mismo: es entender a quién le sirve cada cosa.",
+    "Una oferta debe tener fecha y motivo; si no, deja de ser oferta.",
+    "Cuando suba un costo, explícalo con calma: la mayoría entiende.",
+    "El producto estrella paga las cuentas; los demás completan la oferta.",
+    "Cada semana revisa qué no se mueve y decide: rebajarlo, combinarlo o dejar de comprarlo.",
+    "La mejor venta es la que se repite mañana.",
+    "Una cuenta clara al cobrar evita discusiones y construye confianza.",
+    "No temas subir el precio si mejoraste el servicio.",
+    "Pregunta \"¿algo más?\" con ganas de ayudar, no con prisa de cerrar.",
+    "Cuando todos hacen lo mismo, destaca con un detalle: trato, orden o rapidez.",
+    "Abrir a la hora anunciada es la primera promesa que le haces al cliente.",
+    "Planea tu día la noche anterior y te sobrarán horas.",
+    "Lo urgente apaga fuegos; lo importante construye el negocio. No dejes que lo primero se coma lo segundo.",
+    "Una tarea pequeña hecha hoy no se vuelve un problema grande el mes que viene.",
+    "Haz primero lo que más te cuesta: el resto del día será más liviano.",
+    "Descansar también es trabajar si evita errores por cansancio.",
+    "Mide tu tiempo igual que mides tu dinero: ambos se acaban.",
+    "Ordena el local al cerrar y abrirás con la mente despejada.",
+    "Una lista corta cumplida vale más que una lista larga ignorada.",
+    "No hagas solo lo que sabes hacer: haz lo que el negocio necesita.",
+    "Si siempre tardas de más en algo, el problema es el sistema, no tú.",
+    "Dedica diez minutos al día a revisar números y te ahorrarás horas de preocupación.",
+    "Las costumbres pequeñas sostienen los negocios grandes.",
+    "El caos se limpia con rutina.",
+    "Responder rápido a un cliente o a un proveedor es una ventaja que casi nadie usa.",
+    "No dejes para mañana el cierre de caja: los números envejecen mal.",
+    "Cuida tu salud como cuidas tu inventario: sin ella no hay negocio.",
+    "Quien aprende a decir \"no\" a lo que distrae, dice \"sí\" a lo que crece.",
+    "Prepara el fin de semana desde el jueves, no desde el sábado.",
+    "Una pausa para pensar a tiempo ahorra semanas de corregir.",
+    "La honestidad es el activo que no figura en el inventario y vale más que todo el estante.",
+    "Una reputación se construye durante años y se pierde en un descuido.",
+    "Si te equivocas con un cliente, reconócelo antes de que lo note.",
+    "Cuando das el vuelto correcto, estás vendiendo confianza.",
+    "Cobrar lo que corresponde y entregar lo prometido es casi todo el secreto.",
+    "El negocio honesto tarda más en crecer, pero no necesita esconderse.",
+    "Cumple los acuerdos aunque nadie te obligue: tu palabra es tu marca.",
+    "Tu negocio es una de las caras de tu barrio: cuídalo con orgullo.",
+    "Los atajos con trampa tienen costo, y siempre lo paga alguien.",
+    "La calidad se nota en lo que haces cuando nadie te supervisa.",
+    "Un negocio que ayuda a su comunidad la tiene de su lado.",
+    "Ser puntual con los pagos te construye un nombre en el mercado.",
+    "Nunca prometas lo que no puedes cumplir, aunque el cliente te lo pida.",
+    "Cuando algo salga mal, da la cara primero y busca soluciones después.",
+    "El prestigio no se compra: se gana una venta honesta tras otra.",
+    "Trata a los clientes pequeños como a los grandes: algunos de ellos lo serán.",
+    "Una disculpa sincera sale más barata que un cliente perdido.",
+    "La coherencia entre lo que dices y lo que haces es tu mejor publicidad.",
+    "Un negocio sin valores se vende caro por poco tiempo.",
+    "Haz de tu local un lugar al que dé gusto volver.",
+    "Sueña en grande, pero planifica en pequeño: un objetivo por mes.",
+    "Define qué significa éxito para ti: sin esa meta, cualquier camino parece bueno.",
+    "Crecer no es abrir más; es hacer mejor lo que ya haces.",
+    "Los negocios sólidos crecen despacio y se sostienen solos.",
+    "Mira a tu competencia para aprender, no para copiar ni para obsesionarte.",
+    "Cada mes pregúntate: ¿qué dejo de hacer, qué hago mejor y qué empiezo?",
+    "Un negocio que no cambia se queda atrás, aunque todo se vea igual.",
+    "Escribe tus metas: lo que se anota se vuelve compromiso.",
+    "Lo que hoy es un lujo mañana puede ser una necesidad: observa hacia dónde va tu gente.",
+    "Conoce tus números mejor que tus excusas.",
+    "Rodéate de gente que haga negocios mejor que tú y pregúntales mucho.",
+    "Un plan sencillo que ejecutas le gana a un plan genial que nunca empiezas.",
+    "Cada logro pequeño merece un momento de reconocimiento antes de seguir.",
+    "Crecer sin orden es agrandar los problemas.",
+    "Si algo funciona en un rincón del local, pregúntate dónde más puedes aplicarlo.",
+    "Invierte primero en lo que ya vende, antes de apostar por lo que solo parece buena idea.",
+    "El futuro de tu negocio se decide con lo que haces esta semana.",
+    "Tu negocio puede darte libertad, pero primero te pide disciplina.",
+    "Ser dueño es decidir con la cabeza fría cuando todos a tu alrededor sienten el calor.",
+    "Cada día que cuidas tu negocio es un ladrillo más de lo que estás construyendo."
+  ];
+  var TODAS = FRASES.concat(EMPRENDER);
+  var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  function $(id) { return document.getElementById(id); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  var D = { pin: '', negocio: 'ICE Market', meta: '', estrella: '', motivo: '', seg: 20, frases: TODAS.slice() };
+
+  function load() {
+    try {
+      var s = window.localStorage.getItem(KEY);
+      if (s) {
+        var o = JSON.parse(s), k;
+        for (k in D) { if (o.hasOwnProperty(k) && o[k] !== null && o[k] !== undefined) { D[k] = o[k]; } }
+      }
+    } catch (e) {}
+    if (!(D.frases instanceof Array) || D.frases.length === 0) { D.frases = TODAS.slice(); }
+    D.seg = parseInt(D.seg, 10) || 20;
+  }
+  function save() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- Pantalla principal ---------- */
+  function saludo() {
+    var h = new Date().getHours();
+    var t = h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
+    $('saludo').textContent = t + ', equipo';
+  }
+  function reloj() {
+    var d = new Date();
+    $('hora').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    $('fecha').textContent = DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+    saludo();
+  }
+  function tarjetas() {
+    $('negocio').textContent = D.negocio;
+    var m = D.meta.replace(/^\s+|\s+$/g, '');
+    $('cMeta').style.display = m ? 'block' : 'none';
+    $('vMeta').textContent = m;
+    var s = D.estrella.replace(/^\s+|\s+$/g, '');
+    $('cStar').style.display = s ? 'block' : 'none';
+    $('vStar').textContent = s;
+    $('vWhy').textContent = D.motivo;
+    $('vWhy').style.display = D.motivo ? 'block' : 'none';
+    $('cMeta').style.marginRight = (m && s) ? '2vmin' : '0';
+    $('cards').style.display = (m || s) ? 'flex' : 'none';
+  }
+
+  var orden = [], pos = 0, timer = null, lastText = '';
+  function shuffle(a) {
+    var b = a.slice(), i, j, t;
+    for (i = b.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = b[i]; b[i] = b[j]; b[j] = t; }
+    return b;
+  }
+  function nextFrase() {
+    if (pos >= orden.length) {
+      orden = shuffle(D.frases);
+      if (orden.length > 1 && orden[0] === lastText) { orden.push(orden.shift()); }
+      pos = 0;
+    }
+    lastText = orden[pos];
+    pos++;
+    return lastText;
+  }
+  function mostrarFrase() {
+    var q = $('quote');
+    q.className = q.className.replace(' on', '');
+    setTimeout(function () {
+      var t = nextFrase();
+      q.textContent = t;
+      q.className = (t.length <= 70 ? 's1' : (t.length <= 120 ? 's2' : 's3')) + ' on';
+    }, 750);
+  }
+  function arrancar() {
+    if (timer) { clearInterval(timer); }
+    orden = []; pos = 0;
+    var q = $('quote'), t = nextFrase();
+    q.textContent = t;
+    q.className = (t.length <= 70 ? 's1' : (t.length <= 120 ? 's2' : 's3')) + ' on';
+    var ms = Math.max(8, D.seg) * 1000;
+    timer = setInterval(mostrarFrase, ms);
+  }
+
+  /* ---------- PIN ---------- */
+  var pinMode = 'enter', pinBuf = '', pinFirst = '', pinReturnEditor = false;
+  function dots() {
+    var s = '', i;
+    for (i = 0; i < 4; i++) { s += (i < pinBuf.length ? '\u25CF' : '\u25CB'); }
+    $('dots').textContent = s;
+  }
+  function pinTitle(extra) {
+    var m = pinMode === 'enter' ? 'Escribe tu PIN' : (pinMode === 'new1' ? 'Crea un PIN de 4 dígitos' : 'Repite el PIN');
+    $('pinMsg').textContent = extra ? extra : m;
+    dots();
+  }
+  function buildPad() {
+    var pad = $('pad'), rows = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '<']], r, c, row, b;
+    for (r = 0; r < rows.length; r++) {
+      row = document.createElement('div'); row.className = 'prow';
+      for (c = 0; c < 3; c++) {
+        b = document.createElement('button'); b.className = 'pbtn';
+        if (rows[r][c] === '') { b.style.visibility = 'hidden'; }
+        else { b.textContent = rows[r][c] === '<' ? '\u232B' : rows[r][c]; b.setAttribute('data-k', rows[r][c]); }
+        row.appendChild(b);
+      }
+      pad.appendChild(row);
+    }
+    pad.addEventListener('click', function (ev) {
+      var k = ev.target.getAttribute ? ev.target.getAttribute('data-k') : null;
+      if (k === null) { return; }
+      if (k === '<') { pinBuf = pinBuf.slice(0, -1); dots(); return; }
+      if (pinBuf.length >= 4) { return; }
+      pinBuf += k; dots();
+      if (pinBuf.length === 4) { setTimeout(pinDone, 150); }
+    });
+  }
+  function pinOpen(nuevo) {
+    pinReturnEditor = !!nuevo;
+    pinMode = (nuevo || !D.pin) ? 'new1' : 'enter';
+    pinBuf = ''; pinFirst = '';
+    pinTitle();
+    $('pinBox').className = 'overlay';
+  }
+  function pinClose() { $('pinBox').className = 'overlay hidden'; pinBuf = ''; }
+  function pinDone() {
+    if (pinMode === 'enter') {
+      if (pinBuf === D.pin) { pinClose(); abrirEditor(); }
+      else { pinBuf = ''; pinTitle('PIN incorrecto. Intenta otra vez'); }
+    } else if (pinMode === 'new1') {
+      pinFirst = pinBuf; pinBuf = ''; pinMode = 'new2'; pinTitle();
+    } else {
+      if (pinBuf === pinFirst) {
+        D.pin = pinBuf; save(); pinClose();
+        if (!pinReturnEditor) { abrirEditor(); }
+      } else {
+        pinMode = 'new1'; pinBuf = ''; pinFirst = ''; pinTitle('No coinciden. Crea el PIN otra vez');
+      }
+    }
+  }
+
+  /* ---------- Editor ---------- */
+  function abrirEditor() {
+    $('eNeg').value = D.negocio;
+    $('eMeta').value = D.meta;
+    $('eStar').value = D.estrella;
+    $('eWhy').value = D.motivo;
+    $('eSeg').value = String(D.seg);
+    $('fr').value = D.frases.join('\n');
+    $('bk').value = '';
+    $('err').textContent = '';
+    $('editor').className = 'overlay';
+    $('editor').scrollTop = 0;
+  }
+  function cerrarEditor() { $('editor').className = 'overlay hidden'; }
+  function leerFrases(txt) {
+    var lines = txt.split('\n'), out = [], i, t;
+    for (i = 0; i < lines.length; i++) { t = lines[i].replace(/^\s+|\s+$/g, ''); if (t) { out.push(t); } }
+    return out;
+  }
+  function guardar() {
+    var f = leerFrases($('fr').value);
+    if (f.length === 0) { $('err').textContent = 'Escribe al menos una frase.'; return; }
+    D.negocio = $('eNeg').value.replace(/^\s+|\s+$/g, '') || 'ICE Market';
+    D.meta = $('eMeta').value;
+    D.estrella = $('eStar').value;
+    D.motivo = $('eWhy').value;
+    D.seg = parseInt($('eSeg').value, 10) || 20;
+    D.frases = f;
+    if (!save()) { $('err').textContent = 'No se pudo guardar en este equipo.'; return; }
+    tarjetas(); arrancar(); cerrarEditor();
+  }
+  function copiaMostrar() {
+    $('bk').value = JSON.stringify({ negocio: D.negocio, meta: D.meta, estrella: D.estrella, motivo: D.motivo, seg: D.seg, frases: leerFrases($('fr').value) });
+  }
+  function copiaImportar() {
+    try {
+      var o = JSON.parse($('bk').value);
+      if (!(o.frases instanceof Array) || o.frases.length === 0) { throw new Error('x'); }
+      $('eNeg').value = o.negocio || 'ICE Market';
+      $('eMeta').value = o.meta || '';
+      $('eStar').value = o.estrella || '';
+      $('eWhy').value = o.motivo || '';
+      $('eSeg').value = String(o.seg || 20);
+      $('fr').value = o.frases.join('\n');
+      $('err').textContent = 'Copia cargada. Pulsa "Guardar y cerrar" para aplicarla.';
+    } catch (e) { $('err').textContent = 'La copia no es válida.'; }
+  }
+
+  /* ---------- Toque largo (3 s) en la esquina ---------- */
+  var press = null;
+  function pressStart() { if (press) { clearTimeout(press); } press = setTimeout(function () { press = null; pinOpen(false); }, 3000); }
+  function pressEnd() { if (press) { clearTimeout(press); press = null; } }
+
+  function init() {
+    load();
+    buildPad();
+    reloj(); tarjetas(); arrancar();
+    setInterval(reloj, 15000);
+    var hot = $('hot');
+    hot.addEventListener('touchstart', pressStart);
+    hot.addEventListener('touchend', pressEnd);
+    hot.addEventListener('touchcancel', pressEnd);
+    hot.addEventListener('mousedown', pressStart);
+    hot.addEventListener('mouseup', pressEnd);
+    hot.addEventListener('mouseleave', pressEnd);
+    $('pinCancel').addEventListener('click', pinClose);
+    $('bSave').addEventListener('click', guardar);
+    $('bClose').addEventListener('click', cerrarEditor);
+    $('bPin').addEventListener('click', function () { pinOpen(true); });
+    $('bRestore').addEventListener('click', function () { $('fr').value = TODAS.join('\n'); });
+    $('bShow').addEventListener('click', copiaMostrar);
+    $('bImport').addEventListener('click', copiaImportar);
+    /* Recarga cada 3 horas para liberar memoria en equipos viejos */
+    setTimeout(function () { window.location.reload(); }, 3 * 60 * 60 * 1000);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
