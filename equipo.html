@@ -1030,7 +1030,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     raf(bucle);
     var now = Date.now(), dt;
     if (!Fx.last) { Fx.last = now; return; }
-    if (now - Fx.last < 33) { return; }
+    if (now - Fx.last < 30) { return; }
     dt = clamp((now - Fx.last) / 1000, 0.016, 0.06);
     Fx.last = now; Fx.t += dt;
     fisica(dt); expresion(dt, now); dibujar(dt);
