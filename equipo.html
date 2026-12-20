@@ -576,74 +576,34 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     "Ser dueño es decidir con la cabeza fría cuando todos a tu alrededor sienten el calor.",
     "Cada día que cuidas tu negocio es un ladrillo más de lo que estás construyendo."
   ];
-  var TODAS = FRASES.concat(EMPRENDER);
+  var NUEVAS = ["Revisar el precio antes de cobrar es gratis. Equivocarse, no tanto.", "Una caja que cuadra a la primera. Cuando pasa, lo celebro como un milagro.", "Claro que el estante se ordena solo. Por eso sigue desordenado.", "Anotar el faltante cuesta diez segundos. Descubrirlo con un cliente delante, bastante más.", "Sí, ya sé que \"después lo hago\". Mañana me lo cuentan.", "Un producto vencido no mejora esperando. Lo he comprobado.", "Dicen que el cliente siempre tiene la razón. Yo digo que el cliente siempre tiene prisa.", "Atender con cara de funeral también es una técnica de ventas. Mala, pero técnica.", "Si el mostrador se limpia solo, avísenme, que lo contrato.", "Que se acabe algo sin avisar es una tradición que no quiero mantener.", "Sé que hay días pesados. Aquí estoy, aunque sea de adorno.", "No necesito que sea perfecto. Necesito que cuenten conmigo y yo con ustedes.", "Si algo les preocupa, díganmelo. Prefiero saberlo hoy que enterarme tarde.", "Gracias por llegar, por esforzarse y por aguantar mis frases.", "Descansen cuando toque. Un equipo cansado no cuida a nadie.", "Un error a tiempo se arregla juntos. Eso lo sé yo y lo deben saber ustedes.", "Aquí nadie trabaja solo. Pidan ayuda sin vergüenza.", "Me importa más cómo se sienten que cuánto se vendió. Las dos cosas se logran.", "Si hoy salió mal, mañana abrimos de nuevo. Con ganas, que es gratis.", "Cuidar este lugar es cuidarse entre todos. Gracias por hacerlo.", "Miro a este equipo y pienso: ahí hay algo que construí bien.", "Lo que hacen cuando nadie mira es lo que sostiene este negocio.", "Este lugar es pequeño, pero lo cuidamos como si fuera enorme.", "No cualquiera aguanta un día como el de hoy. Ustedes sí.", "Hemos pasado mejores y peores días, y seguimos aquí. Eso me enorgullece.", "Cada cliente que regresa es un aplauso silencioso para este equipo.", "Presumo de este equipo con quien sea. Pregunten si no me creen.", "Un negocio bien llevado se nota desde la puerta. Y este se nota.", "No fue suerte. Fue constancia, trabajo y ustedes.", "Cuando pienso en lo que construimos, se me enciende la llama más de lo normal.", "Llevo horas encendida vigilando todo y ni un gracias. Tranquilos, no me ofendo. Mucho.", "No soy una calculadora, pero cuento mejor que algunos. Revisen la caja.", "Gruño bastante, sí. Pero todo lo que gruño, lo cuido.", "Si el precio no está puesto, me enciendo. Y no es una metáfora.", "A mí me alimentan con leña. A ustedes, con descansos. Tomen los suyos.", "Que nadie diga \"luego lo hago\" delante de una llama. Se nos acaba la paciencia rápido.", "Qué casualidad: lo que se anota nunca se pierde. Quién lo diría.", "Me quejo de todo, pero cuando alguien falta soy la primera que lo extraña.", "Digo que todo me molesta, pero este lugar sin ustedes se apagaría. Y yo con él.", "Si alguien tuvo un mal día, que se acerque al calor. Aquí nadie juzga.", "No lo voy a repetir: me gusta este equipo. Ya lo dije, no me hagan hablar más.", "Hay frases que digo poco. Gracias por quedarse a ayudar es una de ellas.", "Me enfado rápido y se me pasa rápido. El cariño, nunca.", "Si me ven refunfuñando, es que estoy cuidando algo. Casi siempre es a ustedes.", "Respiren y bajen la voz. Una llama tranquila alumbra más que una enfadada.", "Gracias por tratarme como parte del equipo y no como un adorno. Se nota, y me gusta.", "Soy pequeña, pero sostengo todo esto. Y ustedes también. Mírenos.", "Este hogar lo encendimos juntos. Que no se apague nunca.", "Una llama no presume. Pero si presumiera, hablaría de ustedes.", "Cada día que abrimos es un fuego que mantuvimos vivo. Eso da orgullo.", "Aquí se trabaja con calor humano y con calor de llama. Es nuestra marca.", "Brillo más cuando ustedes lo hacen bien. Hoy estoy radiante.", "No me gusta admitirlo, pero hoy hicieron un trabajo de primera.", "Nadie enciende un negocio solo. Qué suerte tenerlos a mi lado."];
+  var TODAS = FRASES.concat(EMPRENDER, NUEVAS);
   var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
   /* ---------- Textos de la mascota ---------- */
-  var HORAS_DEF = [
+  var HORAS_OLD = [
     '10:00 Revisa que los precios estén a la vista y bien puestos.',
     '12:00 Mira el stock: ¿qué producto se está acabando? Anótalo hoy.',
     '13:30 Turnen el almuerzo para que siempre haya alguien atendiendo.',
     '15:00 Repón lo que se vendió y ordena el estante.',
     '17:00 Limpia el mostrador y ordena todo antes del cierre.'
   ];
-  var MSG_AP = [
-    '¡Buenos días, equipo! Abrimos con ganas: luces listas, estante ordenado y una sonrisa para el primer cliente.',
-    '¡Arriba, equipo! Revisen la caja inicial y los precios antes de abrir la puerta.',
-    '¡Buen día! Hoy es una oportunidad nueva de hacerlo mejor que ayer.'
-  ];
-  var MSG_AN = [
-    '¡Ánimo, equipo! Ya pasó lo más pesado del día. Respiren, tomen agua y sigan con una sonrisa.',
-    'Media tarde: es normal sentir cansancio. Un cliente atendido con buena cara vale doble ahora.',
-    '¡Vamos que se puede! Lo que se haga bien ahora se nota a la hora de cerrar.'
-  ];
-  var MSG_CI = [
-    'Hora de cerrar: cuenta la caja con calma y anota todo. ¡Gracias por el trabajo de hoy!',
-    'Fin de la jornada. Ordenen, cuenten con calma y descansen: ¡hoy lo hicieron bien!',
-    '¡Buen trabajo, equipo! Cierren con orden y nos vemos mañana.'
-  ];
-  var MSG_NOCHE = [
-    'Buenas noches, equipo. Bajo mi llama y me voy a dormir. Hasta mañana.',
-    'Ya es tarde. ¡Descansen! Mañana volvemos a encender.'
-  ];
-  var MSG_DESPIERTA = [
-    'Mmm… buenos días. Ya me estoy encendiendo.',
-    'Llama lista. Casi es hora de abrir.'
-  ];
-  var MSG_META = [
-    '¡Meta cumplida! ¡Felicidades, equipo, lo lograron!',
-    '¡Lo hicieron! Meta cumplida: ¡a celebrar!',
-    '¡Bravo, equipo! La meta de hoy está cumplida.'
-  ];
+  var HORAS_DEF = ["10:00 Revisen que los precios estén a la vista y bien puestos. Después no digan que no avisé.", "12:00 Miren el stock: ¿qué se está acabando? Anótenlo hoy, que mañana ya es tarde.", "13:30 Turnen el almuerzo, que siempre haya alguien atendiendo. Coman con calma.", "15:00 Repongan lo que se vendió y ordenen el estante. Una llama ordenada es una llama feliz.", "17:00 Limpien el mostrador y ordenen todo antes del cierre. Ya casi."];
+  var MSG_AP = ["Buenos días, equipo. Luces listas, estante en orden y la sonrisa puesta. Yo ya estoy encendida.", "Arriba, que el día no se atiende solo. Revisen la caja inicial y los precios antes de abrir.", "Buen día. Hoy vamos a hacerlo mejor que ayer, y no lo digo por decir."];
+  var MSG_AN = ["Media tarde. Lo más pesado ya pasó. Tomen agua, respiren y sigan, que lo están haciendo bien.", "Sé que da cansancio. Un cliente bien atendido ahora vale el doble, y yo lo noto.", "Un poco más. Lo que se haga bien ahora se agradece al cerrar."];
+  var MSG_CI = ["Hora de cerrar. Cuenten con calma y anoten todo. Gracias por el día, de verdad.", "Fin de la jornada. Ordenen, cuenten y descansen. Hoy me llenaron de orgullo.", "Buen trabajo, equipo. Cierren con orden, que mañana volvemos a encender."];
+  var MSG_NOCHE = ["Buenas noches, equipo. Bajo mi llama y me voy a dormir. Descansen, que se lo ganaron.", "Ya es tarde. Yo me apago, ustedes también. Mañana encendemos otra vez."];
+  var MSG_DESPIERTA = ["Mmm... buenos días. Ya me estoy encendiendo, no me apuren.", "Llama lista. Casi es hora de abrir."];
+  var MSG_META = ["¡Meta cumplida! No lo voy a negar: me llenan de orgullo.", "¡Lo hicieron! Meta cumplida. Hoy sí presumo de equipo.", "¡Bravo, equipo! La meta de hoy está cumplida. Y yo sin decir nada... bueno, sí digo."];
   /* Regaños escalonados cuando la golpean */
-  var MSG_G = [
-    ['¡Ay! ¿Qué fue eso? Con cuidado, por favor.', 'Oye, eso no se hace. Yo cuido que este negocio no se apague.', '¡Ey! Un poco de respeto, que aquí trabajo igual que ustedes.'],
-    ['Te lo advertí. Si necesitas algo, pídelo con palabras, no a golpes.', '¡Otra vez! Los golpes no traen más clientes.', 'Mi paciencia también tiene límite, y ya se está calentando.'],
-    ['¡YA BASTA! Esto no es un saco de boxeo. Vuelve a tu puesto.', '¡Suficiente! Un equipo serio se trata con respeto. A trabajar.', '¡Basta ya! Cada golpe me calienta más, y eso no le conviene a nadie.'],
-    ['Voy a avisarle al encargado. Esto ya pasó de la raya.', 'Me voy a poner al rojo vivo. ¡Respeten!']
-  ];
-  var MSG_CALMA = [
-    'Ya me calmé. Pero no lo repitas, ¿sí?',
-    'Respiro hondo… listo. Aquí no ha pasado nada, equipo.',
-    'Bueno, ya pasó. Volvamos al trabajo, que hay clientes.'
-  ];
-  var MSG_DESPERTAR_G = [
-    '¡Ey! Estaba descansando. Eso no se hace.',
-    '¿Me golpean mientras duermo? Qué falta de respeto…'
-  ];
-  var MSG_ARRASTRE = [
-    '¡Eh! ¿A dónde me llevas? Con cuidado.',
-    '¡Cuidado! Soy una llama, no un adorno.',
-    'No me muevas tanto, que me despeino.'
-  ];
-  var MSG_SUAVE = ['¡Hola! Cuidado, que soy delicada.', 'Jeje, me hiciste cosquillas.', '¡Buenas! Aquí estoy para ayudar.'];
-  var MSG_SUSTO = ['¡AAAH! ¡Qué susto!', '¡Ay! ¡Me asustaste!', '¡Uy! ¡Casi me apago del susto!'];
-  var MSG_SUELTA = [
-    'Uf… ya estoy de vuelta en mi sitio. A trabajar.',
-    'Qué mareo. La próxima avísame antes, ¿sí?',
-    '¡Listo! Volví a mi lugar. Aquí nadie me mueve.'
-  ];
+  var MSG_G = [["¡Ey! Con cuidado, que quemo. Y no solo con fuego.", "Eso no se hace. Yo cuido este lugar, no estoy de adorno.", "¡Ay! ¿Qué fue eso? Con cuidado, por favor."], ["Ya me estoy calentando, y no es la calefacción.", "Les dije con cuidado. Mi paciencia se consume sola.", "Otra vez no. Si necesitan algo, pídanlo con palabras."], ["¡Basta! Soy una llama, no un saco de arena. Tengo mal genio y tengo memoria.", "¡Suficiente! A este equipo se le trata con respeto, y eso incluye a la llama.", "¡Ya! Cada golpe me calienta más y a nadie le conviene."], ["Un golpe más y no les hablo hasta mañana. Lo digo muy en serio.", "Me voy a poner al rojo vivo, y soy azul. Imagínense."]];
+  var MSG_CALMA = ["Ya me calmé. Pero no lo repitan, ¿sí?", "Respiro hondo... listo. Aquí no pasó nada, equipo.", "Bueno, ya pasó. Volvamos al trabajo, que hay clientes."];
+  var MSG_DESPERTAR_G = ["¡Ey! Estaba descansando. Eso no se hace.", "¿Me golpean mientras duermo? Qué falta de respeto, con lo que me costó dormirme."];
+  var MSG_ARRASTRE = ["¡Eh! ¿A dónde me llevan? Con cuidado.", "¡Cuidado! Soy una llama, no un adorno.", "No me muevan tanto, que me despeino."];
+  var MSG_SUAVE = ["¡Hola! Aquí estoy para ayudar.", "Jeje, me hicieron cosquillas.", "Buenas. Pásenla bien, que se les nota el esfuerzo."];
+  var MSG_SUSTO = ["¡AAAH! ¡Qué susto!", "¡Ay! ¡Me asustaron!", "¡Uy! Casi me apago del susto."];
+  var MSG_SUELTA = ["Uf... ya estoy de vuelta en mi sitio. A trabajar.", "Qué mareo. La próxima avisen antes, ¿sí?", "¡Listo! Volví a mi lugar. Aquí nadie me mueve."];
 
   function $(id) { return document.getElementById(id); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -662,7 +622,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
 
   var D = { pin: '', negocio: 'ICE Market', meta: '', estrella: '', motivo: '', seg: 20, frases: TODAS.slice(),
             mascota: 'Hielito', dormir: 'si', ap: '08:00', an: '15:30', ci: '19:00', horas: HORAS_DEF.join('\n'),
-            metaHecha: '', metaTxt: '', datos: '', obj: '', act: '', uni: '', metaDia: '', temp: 'auto', cum: '', sens: 'normal', racha: 'si', desde: '', ult: '', rec: 0 };
+            metaHecha: '', metaTxt: '', datos: '', obj: '', act: '', uni: '', metaDia: '', temp: 'auto', cum: '', sens: 'normal', racha: 'si', desde: '', ult: '', rec: 0, fv: 0 };
   var CAMPOS = { eDatos: 'datos', eObj: 'obj', eAct: 'act', eUni: 'uni', eTemp: 'temp', eCum: 'cum', eSens: 'sens', eRacha: 'racha' };
 
   function load() {
@@ -681,6 +641,12 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     if (hm(D.ci) < 0) { D.ci = '19:00'; }
     if (D.dormir !== 'no') { D.dormir = 'si'; }
     D.mascota = trim(D.mascota || '') || 'Hielito';
+    if (!(D.fv >= 2)) {
+      var i2;
+      if (D.horas === HORAS_OLD.join('\n')) { D.horas = HORAS_DEF.join('\n'); }
+      for (i2 = 0; i2 < NUEVAS.length; i2++) { if (D.frases.indexOf(NUEVAS[i2]) < 0) { D.frases.push(NUEVAS[i2]); } }
+      D.fv = 2; save();
+    }
   }
   function save() {
     try { window.localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { return false; }
