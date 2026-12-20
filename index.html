@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Cartelera" />
+<meta name="format-detection" content="telephone=no" />
+<title>Cartelera Digital</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;background:#09090b;color:#fff;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;font-size:16px;border-radius:8px;outline:none}
+button{cursor:pointer;border:none;-webkit-appearance:none}
+input[type="text"],input[type="number"],input[type="password"],select,textarea{-webkit-appearance:none;background:#18181b;color:#fff;border:1px solid #3f3f46;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#f59e0b}
+.hidden{display:none!important}
+.tabular{font-variant-numeric:tabular-nums}
+
+#signage-view{position:fixed;top:0;right:0;bottom:0;left:0;background:#09090b;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stale-banner{position:fixed;top:0;left:0;right:0;z-index:40;background:#b91c1c;color:#fff;text-align:center;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;font-size:12px;border-bottom:2px solid #fca5a5}
+#corner-clock{position:fixed;top:10px;left:12px;z-index:30;color:rgba(255,255,255,.82);line-height:1.15;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.has-stale #corner-clock{top:30px}
+#clock-time{font-size:17px;font-weight:800;letter-spacing:.03em}
+#clock-date{font-size:11px;font-weight:600;opacity:.78;text-transform:uppercase}
+#editor-hotspot{position:fixed;top:0;right:0;width:84px;height:84px;z-index:50;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#hold-indicator{position:fixed;top:12px;right:12px;width:52px;height:52px;border-radius:26px;background:rgba(0,0,0,.65);border:2px solid rgba(255,255,255,.35);z-index:45;pointer-events:none;opacity:0;-webkit-transform:scale(.8);transform:scale(.8);-webkit-transition:opacity .15s ease,-webkit-transform .15s ease;transition:opacity .15s ease,transform .15s ease;overflow:hidden}
+#hold-indicator.active{opacity:1;-webkit-transform:scale(1);transform:scale(1)}
+#hold-fill{position:absolute;left:0;right:0;bottom:0;height:100%;background:#f59e0b;opacity:.85;-webkit-transform-origin:center bottom;transform-origin:center bottom;-webkit-transform:scaleY(0);transform:scaleY(0)}
+#hold-label{position:absolute;top:0;right:0;bottom:0;left:0;line-height:48px;text-align:center;font-size:11px;font-weight:800;color:#fff}
+
+#slides-stage{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden}
+.slide{position:absolute;top:0;right:0;bottom:0;left:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;-webkit-align-items:center;align-items:center;padding:36px 22px 24px 22px;text-align:center;opacity:0;-webkit-transform:translate3d(0,14px,0) scale(.985);transform:translate3d(0,14px,0) scale(.985);-webkit-transition:opacity .45s ease,-webkit-transform .45s ease;transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.has-stale .slide{padding-top:52px}
+.slide.is-active{opacity:1;-webkit-transform:translate3d(0,0,0) scale(1);transform:translate3d(0,0,0) scale(1);z-index:2}
+.slide.is-leaving{opacity:0;-webkit-transform:translate3d(0,-14px,0) scale(.985);transform:translate3d(0,-14px,0) scale(.985);z-index:1}
+.size-small .slide-inner{-webkit-transform:scale(.84);transform:scale(.84)}
+.size-normal .slide-inner{-webkit-transform:scale(1);transform:scale(1)}
+.size-large .slide-inner{-webkit-transform:scale(1.12);transform:scale(1.12)}
+.size-xlarge .slide-inner{-webkit-transform:scale(1.24);transform:scale(1.24)}
+.slide-inner{width:100%;max-width:960px;-webkit-transform-origin:center center;transform-origin:center center}
+
+.badge-tag{display:inline-block;padding:5px 16px;border-radius:999px;font-size:16px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.offer-title{font-size:38px;font-weight:900;line-height:1.08;margin:0 0 8px 0;letter-spacing:-.01em;word-wrap:break-word}
+.offer-price-row{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-align-items:baseline;align-items:baseline;margin:4px 0 6px 0;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.offer-price{font-size:86px;font-weight:900;line-height:.96;letter-spacing:-.03em}
+.offer-currency{font-size:28px;font-weight:900;margin-left:10px;letter-spacing:.04em}
+.offer-meta{margin-top:6px;font-size:22px;font-weight:700;opacity:.9}
+.offer-old{text-decoration:line-through;opacity:.72;margin-right:14px}
+.offer-usd-note{font-size:16px;font-weight:700;opacity:.82}
+.offer-sub{font-size:20px;font-weight:600;opacity:.85;margin-top:6px}
+
+.rates-heading{font-size:26px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin:0 0 14px 0}
+.rates-grid{display:-webkit-flex;display:flex;-webkit-flex-direction:row;flex-direction:row;-webkit-justify-content:center;justify-content:center;-webkit-align-items:stretch;align-items:stretch;width:100%}
+.rate-card{-webkit-flex:1 1 0;flex:1 1 0;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 10px;margin-right:12px}
+.rate-card:last-child{margin-right:0}
+.rate-code{font-size:22px;font-weight:900;letter-spacing:.08em;margin-bottom:4px}
+.rate-value{font-size:52px;font-weight:900;line-height:1.02}
+.rate-unit{font-size:14px;font-weight:700;opacity:.8;margin-top:2px;letter-spacing:.06em}
+.rates-updated{margin-top:12px;font-size:14px;font-weight:700;opacity:.8}
+.rates-note{margin-top:4px;font-size:15px;font-weight:600;opacity:.72}
+
+.msg-text{font-size:50px;font-weight:900;line-height:1.1;margin:0;word-wrap:break-word}
+.msg-sub{font-size:24px;font-weight:600;line-height:1.25;margin:12px 0 0 0;opacity:.86}
+
+.list-heading{font-size:24px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px 0}
+.list-items{width:100%;text-align:left}
+.list-row{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:baseline;align-items:baseline;padding:5px 10px;border-bottom:1px solid rgba(255,255,255,.16)}
+.list-row:last-child{border-bottom:none}
+.list-name{font-size:24px;font-weight:800;padding-right:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;-webkit-flex:1 1 auto;flex:1 1 auto}
+.list-price-wrap{-webkit-flex:0 0 auto;flex:0 0 auto;text-align:right;white-space:nowrap}
+.list-price{font-size:27px;font-weight:900}
+.list-cur{font-size:13px;font-weight:800;opacity:.78;margin-left:4px}
+.list-usd-sub{font-size:12px;font-weight:700;opacity:.72;margin-left:6px}
+
+#progress-track{position:fixed;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.14);z-index:30;overflow:hidden}
+#progress-bar{width:100%;height:100%;background:#f59e0b;-webkit-transform-origin:left center;transform-origin:left center;-webkit-transform:scaleX(0);transform:scaleX(0)}
+#slide-dots{position:fixed;bottom:10px;left:0;right:0;text-align:center;z-index:25;pointer-events:none}
+.dot{display:inline-block;width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.3);margin:0 4px;-webkit-transform:scale(1);transform:scale(1);-webkit-transition:opacity .3s ease,-webkit-transform .3s ease;transition:opacity .3s ease,transform .3s ease}
+.dot.active{background:#fff;opacity:1;-webkit-transform:scale(1.35);transform:scale(1.35)}
+
+@media(orientation:portrait){
+  .slide{padding:56px 14px 34px 14px}
+  .has-stale .slide{padding-top:76px}
+  .offer-title{font-size:32px}
+  .offer-price{font-size:64px}
+  .offer-currency{font-size:22px;margin-left:6px}
+  .offer-meta{font-size:18px}
+  .rates-grid{-webkit-flex-direction:column;flex-direction:column}
+  .rate-card{margin-right:0;margin-bottom:10px;padding:12px 14px;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center}
+  .rate-card:last-child{margin-bottom:0}
+  .rate-code{margin-bottom:0;font-size:24px}
+  .rate-value{font-size:42px}
+  .rate-unit{margin-top:0;margin-left:6px}
+  .rate-right{display:-webkit-flex;display:flex;-webkit-align-items:baseline;align-items:baseline}
+  .msg-text{font-size:38px}
+  .msg-sub{font-size:20px}
+  .list-row{padding:9px 6px}
+  .list-name{font-size:19px}
+  .list-price{font-size:22px}
+  .size-large .slide-inner{-webkit-transform:scale(1.06);transform:scale(1.06)}
+  .size-xlarge .slide-inner{-webkit-transform:scale(1.12);transform:scale(1.12)}
+}
+@media(orientation:landscape) and (max-height:400px){
+  .slide{padding:34px 20px 20px 20px}
+  .has-stale .slide{padding-top:52px}
+  .badge-tag{font-size:14px;padding:4px 14px;margin-bottom:6px}
+  .offer-title{font-size:34px;margin-bottom:2px}
+  .offer-price{font-size:82px}
+  .offer-currency{font-size:26px}
+  .offer-meta{font-size:19px;margin-top:2px}
+  .offer-sub{font-size:16px;margin-top:2px}
+  .rates-heading{font-size:22px;margin-bottom:10px}
+  .rate-card{padding:12px 8px}
+  .rate-code{font-size:18px}
+  .rate-value{font-size:46px}
+  .rates-updated{margin-top:8px;font-size:13px}
+  .msg-text{font-size:44px}
+  .msg-sub{font-size:20px;margin-top:8px}
+  .list-heading{font-size:20px;margin-bottom:6px}
+  .list-row{padding:4px 12px}
+  .list-name{font-size:21px}
+  .list-price{font-size:24px}
+  #clock-time{font-size:15px}
+  #clock-date{font-size:10px}
+}
+@media(min-width:760px) and (min-height:500px){
+  .badge-tag{font-size:22px;padding:8px 24px;margin-bottom:16px}
+  .offer-title{font-size:62px;margin-bottom:12px}
+  .offer-price{font-size:148px}
+  .offer-currency{font-size:44px;margin-left:16px}
+  .offer-meta{font-size:32px;margin-top:12px}
+  .offer-usd-note{font-size:22px}
+  .offer-sub{font-size:28px}
+  .rates-heading{font-size:40px;margin-bottom:24px}
+  .rate-card{padding:28px 20px;margin-right:20px}
+  .rate-code{font-size:32px;margin-bottom:8px}
+  .rate-value{font-size:84px}
+  .rate-unit{font-size:20px}
+  .rates-updated{font-size:22px;margin-top:22px}
+  .rates-note{font-size:22px}
+  .msg-text{font-size:80px}
+  .msg-sub{font-size:36px;margin-top:18px}
+  .list-heading{font-size:38px;margin-bottom:18px}
+  .list-row{padding:12px 18px}
+  .list-name{font-size:36px}
+  .list-price{font-size:42px}
+  .list-cur{font-size:19px}
+  .list-usd-sub{font-size:18px}
+  #clock-time{font-size:24px}
+  #clock-date{font-size:13px}
+  #stale-banner{font-size:16px;padding:7px 14px}
+  .has-stale #corner-clock{top:44px}
+}
+
+#pin-modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;background:rgba(9,9,11,.96);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;-webkit-align-items:center;align-items:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pin-box{width:100%;max-width:280px;text-align:center}
+.pin-title{font-size:18px;font-weight:800;margin:0 0 10px 0}
+.pin-dots{margin-bottom:10px}
+.pin-dot{display:inline-block;width:16px;height:16px;border-radius:8px;border:2px solid #71717a;margin:0 7px}
+.pin-dot.filled{background:#f59e0b;border-color:#f59e0b}
+.pin-error{color:#f87171;font-size:13px;font-weight:700;min-height:18px;margin-bottom:6px}
+.pin-row{display:-webkit-flex;display:flex;margin-bottom:8px}
+.pin-key{-webkit-flex:1 1 0;flex:1 1 0;height:44px;margin-right:8px;background:#27272a;color:#fff;font-size:20px;font-weight:800;border:1px solid #3f3f46}
+.pin-key:last-child{margin-right:0}
+.pin-key:active{background:#3f3f46}
+.pin-key-alt{font-size:14px;background:#18181b;color:#d4d4d8}
+.pin-key-ok{background:#f59e0b;color:#09090b;border-color:#f59e0b;font-size:15px}
+.pin-cancel{margin-top:6px;background:transparent;color:#a1a1aa;font-size:14px;font-weight:700;padding:8px 14px}
+
+#editor-view{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;background:#0c0c0e;color:#f4f4f5;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.ed-header{background:#18181b;border-bottom:1px solid #27272a;padding:8px 10px;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;-webkit-flex:0 0 auto;flex:0 0 auto}
+.ed-header-title{font-size:15px;font-weight:900;color:#f59e0b}
+.ed-exit-btn{background:#16a34a;color:#fff;font-size:13px;font-weight:800;padding:8px 12px}
+.ed-tabs{display:-webkit-flex;display:flex;background:#141417;border-bottom:1px solid #27272a;-webkit-flex:0 0 auto;flex:0 0 auto;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ed-tab{-webkit-flex:1 0 auto;flex:1 0 auto;background:transparent;color:#a1a1aa;font-size:13px;font-weight:800;padding:10px;border-radius:0;border-bottom:3px solid transparent}
+.ed-tab.active{color:#f59e0b;border-bottom-color:#f59e0b}
+.ed-body{-webkit-flex:1 1 auto;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.ed-panel{max-width:680px;margin:0 auto;padding-bottom:30px}
+.ed-card{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:12px;margin-bottom:12px}
+.ed-card-title{font-size:14px;font-weight:900;color:#f4f4f5;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:.05em}
+.ed-notice{padding:9px 11px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:10px}
+.ed-notice-ok{background:#052e16;border:1px solid #16a34a;color:#bbf7d0}
+.ed-notice-err{background:#450a0a;border:1px solid #dc2626;color:#fecaca}
+.ed-notice-warn{background:#422006;border:1px solid #d97706;color:#fde68a}
+.ed-field{margin-bottom:10px}
+.ed-label{display:block;font-size:12px;font-weight:700;color:#a1a1aa;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.ed-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.ed-col{-webkit-flex:1 1 0;flex:1 1 0;margin-right:8px}
+.ed-col:last-child{margin-right:0}
+.ed-check-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;font-size:14px;font-weight:700;color:#f4f4f5;padding:6px 0}
+.ed-check-row input[type="checkbox"]{width:22px;height:22px;margin-right:10px;padding:0;-webkit-appearance:checkbox}
+.btn{display:inline-block;padding:10px 14px;font-size:13px;font-weight:800;border-radius:8px;text-align:center;background:#27272a;color:#f4f4f5;border:1px solid #3f3f46}
+.btn-primary{background:#f59e0b;color:#09090b;border-color:#f59e0b}
+.btn-green{background:#16a34a;color:#fff;border-color:#16a34a}
+.btn-danger{background:#991b1b;color:#fff;border-color:#dc2626}
+.btn-sm{padding:7px 10px;font-size:12px}
+.btn-block{display:block;width:100%}
+.btn-mr{margin-right:6px}
+.btn-mb{margin-bottom:6px}
+.sl-item{background:#18181b;border:1px solid #27272a;border-left:5px solid #f59e0b;border-radius:8px;padding:10px;margin-bottom:10px}
+.sl-item.inactive{opacity:.6;border-left-color:#52525b}
+.sl-item-top{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin-bottom:6px}
+.sl-item-title{font-size:14px;font-weight:800;color:#fff;padding-right:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl-item-type{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;padding:2px 7px;border-radius:4px;background:#27272a;color:#fbbf24;-webkit-flex:0 0 auto;flex:0 0 auto}
+.sl-item-meta{font-size:12px;color:#a1a1aa;margin-bottom:8px}
+.sl-item-actions{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.sl-item-actions .btn{margin-right:6px;margin-bottom:4px}
+.palette-grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:6px}
+.palette-btn{padding:6px 9px;margin-right:6px;margin-bottom:6px;border-radius:6px;font-size:11px;font-weight:800;border:2px solid #52525b}
+.prod-edit-row{background:#09090b;border:1px solid #27272a;border-radius:8px;padding:8px;margin-bottom:8px}
+.diag-box{background:#09090b;border:1px solid #3f3f46;border-radius:8px;padding:8px;margin-top:8px;font-family:Menlo,Monaco,Consolas,monospace;font-size:11px;color:#86efac;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.confirm-bar{background:#450a0a;border:1px solid #dc2626;border-radius:6px;padding:8px;margin-top:6px;font-size:12px;font-weight:700;color:#fecaca}
+.helper-text{font-size:11px;color:#a1a1aa;margin-top:3px;line-height:1.35}
+.preview-box{border-radius:8px;padding:10px;margin-top:6px;text-align:center;border:1px solid #3f3f46}
+</style>
+</head>
+<body>
+<div id="signage-view">
+  <div id="stale-banner" class="hidden">TASA DESACTUALIZADA</div>
+  <div id="corner-clock">
+    <div id="clock-time" class="tabular">00:00</div>
+    <div id="clock-date" class="tabular">01/01/2026</div>
+  </div>
+  <div id="hold-indicator"><div id="hold-fill"></div><div id="hold-label">EDIT</div></div>
+  <div id="editor-hotspot" aria-label="Mantener 3 segundos para editar"></div>
+  <div id="slides-stage"></div>
+  <div id="slide-dots"></div>
+  <div id="progress-track"><div id="progress-bar"></div></div>
+</div>
+
+<div id="pin-modal" class="hidden">
+  <div class="pin-box">
+    <div class="pin-title">PIN de Editor</div>
+    <div class="pin-dots" id="pin-dots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+    <div class="pin-error" id="pin-error"></div>
+    <div class="pin-row"><button type="button" class="pin-key" data-digit="1">1</button><button type="button" class="pin-key" data-digit="2">2</button><button type="button" class="pin-key" data-digit="3">3</button></div>
+    <div class="pin-row"><button type="button" class="pin-key" data-digit="4">4</button><button type="button" class="pin-key" data-digit="5">5</button><button type="button" class="pin-key" data-digit="6">6</button></div>
+    <div class="pin-row"><button type="button" class="pin-key" data-digit="7">7</button><button type="button" class="pin-key" data-digit="8">8</button><button type="button" class="pin-key" data-digit="9">9</button></div>
+    <div class="pin-row"><button type="button" class="pin-key pin-key-alt" id="pin-clear">Borrar</button><button type="button" class="pin-key" data-digit="0">0</button><button type="button" class="pin-key pin-key-ok" id="pin-submit">Entrar</button></div>
+    <button type="button" class="pin-cancel" id="pin-cancel">Cancelar</button>
+  </div>
+</div>
+
+<div id="editor-view" class="hidden">
+  <div class="ed-header">
+    <div class="ed-header-title">EDITOR DE CARTELERA</div>
+    <button type="button" class="ed-exit-btn" id="btn-exit-editor">Ver Cartelera</button>
+  </div>
+  <div class="ed-tabs">
+    <button type="button" class="ed-tab active" data-tab="slides">Diapositivas</button>
+    <button type="button" class="ed-tab" data-tab="rates">Tasas</button>
+    <button type="button" class="ed-tab" data-tab="import">Importar</button>
+    <button type="button" class="ed-tab" data-tab="settings">Ajustes</button>
+  </div>
+  <div class="ed-body" id="ed-body">
+    <div id="ed-notice-area"></div>
+    <div id="tab-slides" class="ed-panel"></div>
+    <div id="tab-rates" class="ed-panel hidden"></div>
+    <div id="tab-import" class="ed-panel hidden"></div>
+    <div id="tab-settings" class="ed-panel hidden"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'cartelera_cuba_v1';
+  var DEFAULT_RATES_URL = '[PEGA AQUÍ LA URL DE TU WORKER]';
+  var AUTO_RELOAD_MS = 3 * 60 * 60 * 1000;
+  var STALE_RATE_MS = 24 * 60 * 60 * 1000;
+  var LONG_PRESS_MS = 3000;
+  var FETCH_TIMEOUT_MS = 10000;
+
+  /* Función única fácil de editar para analizar el JSON de tu Worker.
+     Debe devolver { usd, eur, mlc, updatedAt } o null si no es válido. */
+  function parseRatesResponse(rawData) {
+    if (!rawData || typeof rawData !== 'object') { return null; }
+    var src = rawData;
+    if (rawData.tasas && typeof rawData.tasas === 'object') { src = rawData.tasas; }
+    else if (rawData.rates && typeof rawData.rates === 'object') { src = rawData.rates; }
+    else if (rawData.data && typeof rawData.data === 'object') { src = rawData.data; }
+    var usd = toPosNum(src.usd || src.USD || src.USD_CUP || src.usd_cup);
+    var eur = toPosNum(src.eur || src.EUR || src.EUR_CUP || src.eur_cup);
+    var mlc = toPosNum(src.mlc || src.MLC || src.MLC_CUP || src.mlc_cup);
+    if (!usd && !eur && !mlc) { return null; }
+    var updatedAt = 0;
+    var rawDate = rawData.updatedAt || rawData.updated_at || rawData.fecha || src.updatedAt || src.updated_at;
+    if (rawDate) {
+      var p = typeof rawDate === 'number' ? rawDate : Date.parse(String(rawDate));
+      if (!isNaN(p) && p > 0) { updatedAt = p; }
+    }
+    return { usd: usd, eur: eur, mlc: mlc, updatedAt: updatedAt };
+  }
+
+  var PALETTES = [
+    { name: 'Carbón', bg: '#09090b', text: '#ffffff', accent: '#f59e0b' },
+    { name: 'Verde', bg: '#052216', text: '#f0fdf4', accent: '#4ade80' },
+    { name: 'Rojo', bg: '#220808', text: '#fef2f2', accent: '#fb7185' },
+    { name: 'Azul', bg: '#07172b', text: '#f0f9ff', accent: '#38bdf8' },
+    { name: 'Oro', bg: '#1a1204', text: '#fffbeb', accent: '#facc15' },
+    { name: 'Morado', bg: '#170a26', text: '#faf5ff', accent: '#c084fc' }
+  ];
+
+  function getDefaultState() {
+    return {
+      version: 1,
+      settings: { pin: '1234', rotationSeconds: 6, showUsdOriginal: true, usdRounding: 10, ratesUrl: DEFAULT_RATES_URL },
+      rates: { usd: 320, eur: 340, mlc: 260, updatedAt: Date.now() },
+      slides: [
+        { id: 's1', type: 'oferta', active: true, duration: 0, scheduleEnabled: false, startTime: '08:00', endTime: '20:00', bg: '#09090b', text: '#ffffff', accent: '#f59e0b', fontSize: 'normal', tag: 'OFERTA', name: 'Pollo (paquete 1 kg)', price: 3, currency: 'USD', oldPrice: 3.5, subtitle: 'Congelado de primera' },
+        { id: 's2', type: 'lista', active: true, duration: 0, scheduleEnabled: false, startTime: '08:00', endTime: '20:00', bg: '#052216', text: '#f0fdf4', accent: '#4ade80', fontSize: 'normal', title: 'Básicos del día', items: [
+          { name: 'Arroz (libra)', price: 220, currency: 'CUP' },
+          { name: 'Frijoles negros (libra)', price: 320, currency: 'CUP' },
+          { name: 'Aceite (1 litro)', price: 2.8, currency: 'USD' },
+          { name: 'Azúcar refino (libra)', price: 250, currency: 'CUP' },
+          { name: 'Huevos (cartón 30)', price: 3400, currency: 'CUP' },
+          { name: 'Café molido (250g)', price: 1.5, currency: 'USD' }
+        ]},
+        { id: 's3', type: 'tasa', active: true, duration: 0, scheduleEnabled: false, startTime: '08:00', endTime: '20:00', bg: '#07172b', text: '#f0f9ff', accent: '#38bdf8', fontSize: 'normal', title: 'Tasa del día', note: 'Referencia del mostrador' },
+        { id: 's4', type: 'mensaje', active: true, duration: 0, scheduleEnabled: false, startTime: '07:00', endTime: '21:00', bg: '#1a1204', text: '#fffbeb', accent: '#facc15', fontSize: 'normal', tag: 'AVISO', message: 'Hoy hay pan caliente', subtitle: 'Pide en caja antes que se acabe' }
+      ]
+    };
+  }
+
+  var state = null, activeSlides = [], currentIndex = 0;
+  var slideTimer = null, progressTimer = null, reloadTimer = null;
+  var editorOpen = false, currentTab = 'slides', editingSlideId = null, isCreatingSlide = false;
+  var pendingDeleteId = null, pendingResetConfirm = false, pendingRestoreJson = null;
+  var pinBuffer = '', holdTimer = null, holdTouchId = null, holdStartX = 0, holdStartY = 0, holdActive = false;
+  var diagVisible = false, lastClockKey = '';
+  var lastDiag = { url: '', status: 'Sin intentos aún', time: '', raw: '', parsed: '' };
+
+  function $(id) { return document.getElementById(id); }
+  function clearEl(el) { while (el && el.firstChild) { el.removeChild(el.firstChild); } }
+  function mk(tag, cls, text) { var el = document.createElement(tag); if (cls) { el.className = cls; } if (typeof text === 'string') { el.textContent = text; } return el; }
+  function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+  function trimStr(s) { return String(s || '').replace(/^\s+|\s+$/g, ''); }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function uid() { return 's' + Date.now() + '_' + Math.floor(Math.random() * 10000); }
+  function isHex(s) { return /^#[0-9a-fA-F]{6}$/.test(trimStr(s)); }
+  function isArr(a) { return Object.prototype.toString.call(a) === '[object Array]'; }
+
+  function toPosNum(v) {
+    if (typeof v === 'number') { return isFinite(v) && v > 0 ? v : 0; }
+    if (typeof v === 'string') {
+      var c = trimStr(v).replace(/\s+/g, '');
+      c = (c.indexOf(',') !== -1 && c.indexOf('.') === -1) ? c.replace(',', '.') : c.replace(/,/g, '');
+      var n = parseFloat(c);
+      return isFinite(n) && n > 0 ? n : 0;
+    }
+    return 0;
+  }
+
+  function fmtNum(num) {
+    var r = Math.round(num), s = String(Math.abs(r)), out = '', c = 0, i;
+    for (i = s.length - 1; i >= 0; i--) { if (c > 0 && c % 3 === 0) { out = ' ' + out; } out = s.charAt(i) + out; c++; }
+    return r < 0 ? '-' + out : out;
+  }
+
+  function fmtUsd(num) {
+    var n = Number(num);
+    if (!isFinite(n)) { return '0'; }
+    return Math.floor(n) === n ? String(n) : n.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+  }
+
+  function fmtDateTime(ms) {
+    if (!ms || isNaN(ms)) { return 'Sin fecha'; }
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) { return 'Sin fecha'; }
+    return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function parseDateInput(str) {
+    var s = trimStr(str);
+    if (!s) { return 0; }
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?$/.exec(s);
+    if (m) {
+      var dt = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10), m[4] ? parseInt(m[4], 10) : 12, m[5] ? parseInt(m[5], 10) : 0, 0, 0);
+      if (!isNaN(dt.getTime())) { return dt.getTime(); }
+    }
+    var p = Date.parse(s);
+    return isNaN(p) ? 0 : p;
+  }
+
+  function toCup(price, currency) {
+    var p = toPosNum(price);
+    if (!p) { return 0; }
+    if (String(currency).toUpperCase() === 'USD') {
+      var rate = toPosNum(state.rates.usd);
+      if (!rate) { return 0; }
+      var raw = p * rate, step = parseInt(state.settings.usdRounding, 10) || 1;
+      return step > 1 ? Math.round(raw / step) * step : Math.round(raw);
+    }
+    return Math.round(p);
+  }
+
+  function isRateStale() {
+    var ts = state.rates ? state.rates.updatedAt : 0;
+    return !ts || isNaN(ts) || (Date.now() - ts) > STALE_RATE_MS;
+  }
+
+  function isValidUrl(url) {
+    var u = trimStr(url);
+    return !!u && u.indexOf('PEGA AQU') === -1 && /^https?:\/\/.+/i.test(u);
+  }
+
+  function parseMin(hhmm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(trimStr(hhmm));
+    if (!m) { return -1; }
+    var h = parseInt(m[1], 10), mn = parseInt(m[2], 10);
+    return (h >= 0 && h <= 23 && mn >= 0 && mn <= 59) ? h * 60 + mn : -1;
+  }
+
+  function inSchedule(sl) {
+    if (!sl.active) { return false; }
+    if (!sl.scheduleEnabled) { return true; }
+    var a = parseMin(sl.startTime), b = parseMin(sl.endTime);
+    if (a === -1 || b === -1 || a === b) { return true; }
+    var now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+    return a < b ? (cur >= a && cur < b) : (cur >= a || cur < b);
+  }
+
+  function typeLabel(t) { return t === 'oferta' ? 'Oferta' : (t === 'tasa' ? 'Tasa del día' : (t === 'mensaje' ? 'Mensaje' : 'Lista')); }
+  function slideTitle(s) { return s.type === 'oferta' ? (s.name || '(Sin producto)') : (s.type === 'tasa' ? (s.title || 'Tasa del día') : (s.type === 'mensaje' ? (s.message || '(Vacío)') : (s.title || 'Lista de precios'))); }
+
+  function normalizeState(raw) {
+    var def = getDefaultState();
+    if (!raw || typeof raw !== 'object') { return def; }
+    var out = { version: 1, settings: cloneObj(def.settings), rates: cloneObj(def.rates), slides: isArr(raw.slides) ? raw.slides : def.slides };
+    if (raw.settings && typeof raw.settings === 'object') {
+      if (typeof raw.settings.pin === 'string' && /^\d{4}$/.test(raw.settings.pin)) { out.settings.pin = raw.settings.pin; }
+      var rot = parseInt(raw.settings.rotationSeconds, 10);
+      if (rot >= 2 && rot <= 120) { out.settings.rotationSeconds = rot; }
+      if (typeof raw.settings.showUsdOriginal === 'boolean') { out.settings.showUsdOriginal = raw.settings.showUsdOriginal; }
+      var rnd = parseInt(raw.settings.usdRounding, 10);
+      if (rnd === 1 || rnd === 5 || rnd === 10 || rnd === 50 || rnd === 100) { out.settings.usdRounding = rnd; }
+      if (typeof raw.settings.ratesUrl === 'string') { out.settings.ratesUrl = raw.settings.ratesUrl; }
+    }
+    if (raw.rates && typeof raw.rates === 'object') {
+      out.rates.usd = toPosNum(raw.rates.usd) || def.rates.usd;
+      out.rates.eur = toPosNum(raw.rates.eur) || def.rates.eur;
+      out.rates.mlc = toPosNum(raw.rates.mlc) || def.rates.mlc;
+      out.rates.updatedAt = typeof raw.rates.updatedAt === 'number' ? raw.rates.updatedAt : 0;
+    }
+    return out;
+  }
+
+  function loadState() {
+    try {
+      if (window.localStorage) {
+        var str = window.localStorage.getItem(STORAGE_KEY);
+        if (str) { return normalizeState(JSON.parse(str)); }
+      }
+    } catch (e) {}
+    var def = getDefaultState();
+    saveState(def);
+    return def;
+  }
+
+  function saveState(obj) {
+    try {
+      if (window.localStorage) { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj || state)); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  function fetchRates(manual, cb) {
+    var url = trimStr(state.settings.ratesUrl);
+    if (!isValidUrl(url)) {
+      if (manual && cb) { cb(false, 'Pega primero una URL válida (https://...).'); }
+      return;
+    }
+    if (typeof window.fetch !== 'function') {
+      lastDiag = { url: url, status: 'fetch no disponible', time: fmtDateTime(Date.now()), raw: '', parsed: 'null' };
+      if (cb) { cb(false, 'Este navegador no soporta fetch. Usa las tasas manuales.'); }
+      return;
+    }
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) { return; }
+      done = true;
+      lastDiag = { url: url, status: 'Tiempo agotado (10s)', time: fmtDateTime(Date.now()), raw: '(sin respuesta)', parsed: 'Se mantiene la última tasa guardada.' };
+      if (cb) { cb(false, 'Tiempo agotado. Se mantiene la última tasa guardada.'); }
+    }, FETCH_TIMEOUT_MS);
+
+    window.fetch(url + (url.indexOf('?') === -1 ? '?_t=' : '&_t=') + Date.now(), { method: 'GET', cache: 'no-store' })
+      .then(function (resp) {
+        var st = 'HTTP ' + resp.status + ' ' + (resp.statusText || '');
+        return resp.text().then(function (txt) { return { ok: resp.ok, status: st, text: txt }; });
+      })
+      .then(function (res) {
+        if (done) { return; }
+        done = true; clearTimeout(timer);
+        var rawJson = null, pErr = '';
+        try { rawJson = JSON.parse(res.text); } catch (e) { pErr = 'Respuesta no es JSON válido.'; }
+        if (!res.ok || pErr) {
+          lastDiag = { url: url, status: res.status + (pErr ? ' (' + pErr + ')' : ''), time: fmtDateTime(Date.now()), raw: res.text.slice(0, 4000), parsed: 'Error' };
+          if (cb) { cb(false, (pErr || 'Error ' + res.status) + ' Se mantiene la última tasa guardada.'); }
+          return;
+        }
+        var parsed = parseRatesResponse(rawJson);
+        lastDiag = { url: url, status: res.status, time: fmtDateTime(Date.now()), raw: JSON.stringify(rawJson, null, 2).slice(0, 4000), parsed: parsed ? JSON.stringify(parsed, null, 2) : 'null' };
+        if (!parsed) {
+          if (cb) { cb(false, 'JSON recibido sin tasas válidas. Revisa el diagnóstico.'); }
+          return;
+        }
+        if (parsed.usd) { state.rates.usd = parsed.usd; }
+        if (parsed.eur) { state.rates.eur = parsed.eur; }
+        if (parsed.mlc) { state.rates.mlc = parsed.mlc; }
+        state.rates.updatedAt = parsed.updatedAt || Date.now();
+        saveState(); updateStaleBanner();
+        if (cb) { cb(true, 'Tasas actualizadas desde la URL.'); }
+      })
+      .catch(function (err) {
+        if (done) { return; }
+        done = true; clearTimeout(timer);
+        lastDiag = { url: url, status: 'Error de red / CORS', time: fmtDateTime(Date.now()), raw: String(err || ''), parsed: 'Se mantiene la última tasa.' };
+        if (cb) { cb(false, 'Sin conexión o error de red. Se mantiene la última tasa guardada.'); }
+      });
+  }
+
+  function updateClock() {
+    var d = new Date();
+    var hhmm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    var dmy = pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear();
+    var k = hhmm + '|' + dmy;
+    if (k !== lastClockKey) {
+      lastClockKey = k;
+      $('clock-time').textContent = hhmm;
+      $('clock-date').textContent = dmy;
+      updateStaleBanner();
+    }
+  }
+
+  function updateStaleBanner() {
+    var stale = isRateStale();
+    $('stale-banner').className = stale ? '' : 'hidden';
+    $('signage-view').className = stale ? 'has-stale' : '';
+  }
+
+  function buildSlideEl(sl) {
+    var bg = isHex(sl.bg) ? sl.bg : '#09090b', fg = isHex(sl.text) ? sl.text : '#ffffff', acc = isHex(sl.accent) ? sl.accent : '#f59e0b';
+    var el = mk('div', 'slide size-' + (sl.fontSize || 'normal'));
+    el.style.backgroundColor = bg; el.style.color = fg;
+    var inn = mk('div', 'slide-inner');
+
+    if (sl.type === 'oferta') {
+      if (trimStr(sl.tag)) {
+        var tg = mk('div', 'badge-tag', trimStr(sl.tag)); tg.style.backgroundColor = acc; tg.style.color = '#09090b'; inn.appendChild(tg);
+      }
+      inn.appendChild(mk('h1', 'offer-title', sl.name || 'Producto'));
+      var pr = mk('div', 'offer-price-row');
+      var pv = mk('div', 'offer-price tabular', fmtNum(toCup(sl.price, sl.currency))); pv.style.color = acc;
+      var cu = mk('div', 'offer-currency', 'CUP'); cu.style.color = fg;
+      pr.appendChild(pv); pr.appendChild(cu); inn.appendChild(pr);
+      var hasOld = toPosNum(sl.oldPrice) > 0, isUsd = String(sl.currency).toUpperCase() === 'USD';
+      if (hasOld || (isUsd && state.settings.showUsdOriginal)) {
+        var mt = mk('div', 'offer-meta tabular');
+        if (hasOld) { mt.appendChild(mk('span', 'offer-old', 'Antes: ' + fmtNum(toCup(sl.oldPrice, sl.currency)) + ' CUP')); }
+        if (isUsd && state.settings.showUsdOriginal) { mt.appendChild(mk('span', 'offer-usd-note', '($' + fmtUsd(sl.price) + ' USD)')); }
+        inn.appendChild(mt);
+      }
+      if (trimStr(sl.subtitle)) { inn.appendChild(mk('div', 'offer-sub', trimStr(sl.subtitle))); }
+    } else if (sl.type === 'tasa') {
+      var rh = mk('h1', 'rates-heading', sl.title || 'Tasa del día'); rh.style.color = acc; inn.appendChild(rh);
+      var gr = mk('div', 'rates-grid');
+      var pairs = [{ c: 'USD', v: state.rates.usd }, { c: 'EUR', v: state.rates.eur }, { c: 'MLC', v: state.rates.mlc }], i;
+      for (i = 0; i < pairs.length; i++) {
+        var card = mk('div', 'rate-card'); card.style.borderColor = acc;
+        var cd = mk('div', 'rate-code', pairs[i].c); cd.style.color = acc;
+        var rt = mk('div', 'rate-right');
+        rt.appendChild(mk('div', 'rate-value tabular', fmtNum(pairs[i].v)));
+        rt.appendChild(mk('div', 'rate-unit', 'CUP'));
+        card.appendChild(cd); card.appendChild(rt); gr.appendChild(card);
+      }
+      inn.appendChild(gr);
+      inn.appendChild(mk('div', 'rates-updated tabular', 'Actualizado: ' + fmtDateTime(state.rates.updatedAt)));
+      if (trimStr(sl.note)) { inn.appendChild(mk('div', 'rates-note', trimStr(sl.note))); }
+    } else if (sl.type === 'mensaje') {
+      if (trimStr(sl.tag)) {
+        var mtg = mk('div', 'badge-tag', trimStr(sl.tag)); mtg.style.backgroundColor = acc; mtg.style.color = '#09090b'; inn.appendChild(mtg);
+      }
+      inn.appendChild(mk('div', 'msg-text', sl.message || ''));
+      if (trimStr(sl.subtitle)) { var ms = mk('div', 'msg-sub', trimStr(sl.subtitle)); ms.style.color = acc; inn.appendChild(ms); }
+    } else if (sl.type === 'lista') {
+      var lh = mk('h1', 'list-heading', sl.title || 'Precios del día'); lh.style.color = acc; inn.appendChild(lh);
+      var wrap = mk('div', 'list-items'), items = isArr(sl.items) ? sl.items : [], max = items.length > 6 ? 6 : items.length, j;
+      for (j = 0; j < max; j++) {
+        var it = items[j], row = mk('div', 'list-row');
+        row.appendChild(mk('div', 'list-name', it.name || ''));
+        var pw = mk('div', 'list-price-wrap tabular');
+        var lp = mk('span', 'list-price', fmtNum(toCup(it.price, it.currency))); lp.style.color = acc;
+        pw.appendChild(lp); pw.appendChild(mk('span', 'list-cur', 'CUP'));
+        if (String(it.currency).toUpperCase() === 'USD' && state.settings.showUsdOriginal) {
+          pw.appendChild(mk('span', 'list-usd-sub', '($' + fmtUsd(it.price) + ')'));
+        }
+        row.appendChild(pw); wrap.appendChild(row);
+      }
+      if (items.length === 0) { wrap.appendChild(mk('div', 'offer-sub', 'Sin productos cargados')); }
+      inn.appendChild(wrap);
+    }
+    el.appendChild(inn);
+    return el;
+  }
+
+  function renderDots() {
+    var d = $('slide-dots'); clearEl(d);
+    if (activeSlides.length <= 1) { return; }
+    for (var i = 0; i < activeSlides.length; i++) { d.appendChild(mk('span', 'dot' + (i === currentIndex ? ' active' : ''))); }
+  }
+
+  function startProgress(ms) {
+    var bar = $('progress-bar');
+    bar.style.webkitTransition = 'none'; bar.style.transition = 'none';
+    bar.style.webkitTransform = 'scaleX(0)'; bar.style.transform = 'scaleX(0)';
+    if (progressTimer) { clearTimeout(progressTimer); progressTimer = null; }
+    if (activeSlides.length <= 1) { return; }
+    progressTimer = setTimeout(function () {
+      var s = (ms / 1000).toFixed(2);
+      bar.style.webkitTransition = '-webkit-transform ' + s + 's linear';
+      bar.style.transition = 'transform ' + s + 's linear';
+      bar.style.webkitTransform = 'scaleX(1)'; bar.style.transform = 'scaleX(1)';
+    }, 40);
+  }
+
+  function stopRotation() {
+    if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+    if (progressTimer) { clearTimeout(progressTimer); progressTimer = null; }
+  }
+
+  function getActiveList() {
+    var list = [], i;
+    for (i = 0; i < state.slides.length; i++) { if (inSchedule(state.slides[i])) { list.push(state.slides[i]); } }
+    if (list.length === 0) {
+      list.push({ id: '__fb__', type: 'tasa', bg: '#09090b', text: '#ffffff', accent: '#f59e0b', fontSize: 'normal', title: 'Tasa del día', note: 'Mantén 3s en la esquina derecha para editar' });
+    }
+    return list;
+  }
+
+  function showSlide(idx, instant) {
+    var stage = $('slides-stage'), prev = stage.querySelector('.slide.is-active'), sl = activeSlides[idx];
+    if (!sl) { return; }
+    var nextEl = buildSlideEl(sl);
+    stage.appendChild(nextEl);
+    if (instant) {
+      nextEl.className += ' is-active';
+      if (prev && prev.parentNode) { prev.parentNode.removeChild(prev); }
+    } else {
+      void nextEl.offsetWidth;
+      nextEl.className += ' is-active';
+      if (prev) {
+        prev.className = prev.className.replace('is-active', '') + ' is-leaving';
+        setTimeout(function () { if (prev.parentNode) { prev.parentNode.removeChild(prev); } }, 520);
+      }
+    }
+    var all = stage.querySelectorAll('.slide');
+    for (var k = 0; k < all.length - 2; k++) { if (all[k].parentNode) { all[k].parentNode.removeChild(all[k]); } }
+    $('progress-bar').style.backgroundColor = isHex(sl.accent) ? sl.accent : '#f59e0b';
+    renderDots();
+    var cSec = parseInt(sl.duration, 10), secs = (cSec >= 2 && cSec <= 120) ? cSec : (parseInt(state.settings.rotationSeconds, 10) || 6);
+    var ms = secs * 1000;
+    startProgress(ms);
+    if (slideTimer) { clearTimeout(slideTimer); }
+    slideTimer = setTimeout(function () {
+      if (editorOpen) { return; }
+      activeSlides = getActiveList();
+      currentIndex = (currentIndex + 1) % activeSlides.length;
+      showSlide(currentIndex, false);
+    }, ms);
+  }
+
+  function scheduleReload() {
+    if (reloadTimer) { clearTimeout(reloadTimer); }
+    reloadTimer = setTimeout(function () { if (!editorOpen) { location.reload(); } else { scheduleReload(); } }, AUTO_RELOAD_MS);
+  }
+
+  function startSignage() {
+    stopRotation(); updateClock(); updateStaleBanner(); clearEl($('slides-stage'));
+    activeSlides = getActiveList();
+    if (currentIndex >= activeSlides.length) { currentIndex = 0; }
+    showSlide(currentIndex, true);
+    scheduleReload();
+  }
+
+  function startHold(x, y, tid) {
+    if (editorOpen || $('pin-modal').className.indexOf('hidden') === -1) { return; }
+    cancelHold(); holdActive = true; holdStartX = x; holdStartY = y; holdTouchId = tid;
+    var ind = $('hold-indicator'), fill = $('hold-fill');
+    ind.className = 'active';
+    fill.style.webkitTransition = 'none'; fill.style.transition = 'none';
+    fill.style.webkitTransform = 'scaleY(0)'; fill.style.transform = 'scaleY(0)';
+    void fill.offsetWidth;
+    fill.style.webkitTransition = '-webkit-transform ' + (LONG_PRESS_MS / 1000) + 's linear';
+    fill.style.transition = 'transform ' + (LONG_PRESS_MS / 1000) + 's linear';
+    fill.style.webkitTransform = 'scaleY(1)'; fill.style.transform = 'scaleY(1)';
+    holdTimer = setTimeout(function () { cancelHold(); openPin(); }, LONG_PRESS_MS);
+  }
+
+  function cancelHold() {
+    holdActive = false; holdTouchId = null;
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    $('hold-indicator').className = '';
+    var fill = $('hold-fill');
+    fill.style.webkitTransition = 'none'; fill.style.transition = 'none';
+    fill.style.webkitTransform = 'scaleY(0)'; fill.style.transform = 'scaleY(0)';
+  }
+
+  function bindHotspot() {
+    var hs = $('editor-hotspot');
+    hs.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length === 1) { e.preventDefault(); startHold(e.touches[0].clientX, e.touches[0].clientY, e.touches[0].identifier); } }, false);
+    hs.addEventListener('touchmove', function (e) {
+      if (!holdActive || !e.changedTouches) { return; }
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        var t = e.changedTouches[i];
+        if (t.identifier === holdTouchId && ((t.clientX - holdStartX) * (t.clientX - holdStartX) + (t.clientY - holdStartY) * (t.clientY - holdStartY) > 1296)) { cancelHold(); }
+      }
+    }, false);
+    hs.addEventListener('touchend', cancelHold, false);
+    hs.addEventListener('touchcancel', cancelHold, false);
+    hs.addEventListener('mousedown', function (e) { if (e.button === 0) { startHold(e.clientX, e.clientY, 'm'); } }, false);
+    hs.addEventListener('mouseup', cancelHold, false);
+    hs.addEventListener('mouseleave', cancelHold, false);
+    hs.addEventListener('contextmenu', function (e) { e.preventDefault(); }, false);
+  }
+
+  function openPin() { pinBuffer = ''; $('pin-error').textContent = ''; renderPinDots(); $('pin-modal').className = ''; }
+  function closePin() { pinBuffer = ''; $('pin-modal').className = 'hidden'; }
+  function renderPinDots() {
+    var dots = $('pin-dots').querySelectorAll('.pin-dot');
+    for (var i = 0; i < dots.length; i++) { dots[i].className = 'pin-dot' + (i < pinBuffer.length ? ' filled' : ''); }
+  }
+  function checkPin() {
+    if (pinBuffer.length !== 4) { $('pin-error').textContent = 'Ingresa los 4 dígitos.'; return; }
+    if (pinBuffer === state.settings.pin) { closePin(); openEditor(); }
+    else { $('pin-error').textContent = 'PIN incorrecto'; pinBuffer = ''; renderPinDots(); }
+  }
+  function bindPin() {
+    var digs = $('pin-modal').querySelectorAll('[data-digit]');
+    for (var i = 0; i < digs.length; i++) {
+      digs[i].addEventListener('click', function () {
+        if (pinBuffer.length < 4) { pinBuffer += this.getAttribute('data-digit'); $('pin-error').textContent = ''; renderPinDots(); if (pinBuffer.length === 4) { setTimeout(checkPin, 120); } }
+      }, false);
+    }
+    $('pin-clear').addEventListener('click', function () { pinBuffer = pinBuffer.slice(0, -1); $('pin-error').textContent = ''; renderPinDots(); }, false);
+    $('pin-submit').addEventListener('click', checkPin, false);
+    $('pin-cancel').addEventListener('click', closePin, false);
+  }
+
+  function showNotice(msg, type) {
+    var area = $('ed-notice-area'); clearEl(area);
+    if (!msg) { return; }
+    area.appendChild(mk('div', 'ed-notice ' + (type === 'err' ? 'ed-notice-err' : (type === 'warn' ? 'ed-notice-warn' : 'ed-notice-ok')), msg));
+    $('ed-body').scrollTop = 0;
+  }
+
+  function openEditor() {
+    editorOpen = true; stopRotation(); showNotice('', 'ok');
+    editingSlideId = null; isCreatingSlide = false; pendingDeleteId = null; pendingResetConfirm = false; pendingRestoreJson = null;
+    $('editor-view').className = ''; switchTab(currentTab || 'slides');
+  }
+  function closeEditor() { editorOpen = false; $('editor-view').className = 'hidden'; currentIndex = 0; startSignage(); }
+
+  function switchTab(tab) {
+    currentTab = tab; showNotice('', 'ok');
+    var tabs = document.querySelectorAll('.ed-tab');
+    for (var i = 0; i < tabs.length; i++) { tabs[i].className = 'ed-tab' + (tabs[i].getAttribute('data-tab') === tab ? ' active' : ''); }
+    $('tab-slides').className = 'ed-panel' + (tab === 'slides' ? '' : ' hidden');
+    $('tab-rates').className = 'ed-panel' + (tab === 'rates' ? '' : ' hidden');
+    $('tab-import').className = 'ed-panel' + (tab === 'import' ? '' : ' hidden');
+    $('tab-settings').className = 'ed-panel' + (tab === 'settings' ? '' : ' hidden');
+    if (tab === 'slides') { renderSlidesTab(); }
+    if (tab === 'rates') { renderRatesTab(); }
+    if (tab === 'import') { renderImportTab(); }
+    if (tab === 'settings') { renderSettingsTab(); }
+    $('ed-body').scrollTop = 0;
+  }
+
+  function newSlide(type) {
+    var b = { id: uid(), type: type, active: true, duration: 0, scheduleEnabled: false, startTime: '08:00', endTime: '20:00', bg: '#09090b', text: '#ffffff', accent: '#f59e0b', fontSize: 'normal' };
+    if (type === 'oferta') { b.tag = 'OFERTA'; b.name = ''; b.price = ''; b.currency = 'CUP'; b.oldPrice = ''; b.subtitle = ''; }
+    else if (type === 'tasa') { b.title = 'Tasa del día'; b.note = 'Referencia del mostrador'; b.bg = '#07172b'; b.accent = '#38bdf8'; }
+    else if (type === 'mensaje') { b.tag = ''; b.message = ''; b.subtitle = ''; b.bg = '#1a1204'; b.accent = '#facc15'; }
+    else { b.title = 'Precios del día'; b.bg = '#052216'; b.accent = '#4ade80'; b.items = [{ name: '', price: '', currency: 'CUP' }]; }
+    return b;
+  }
+
+  function findIdx(id) { for (var i = 0; i < state.slides.length; i++) { if (state.slides[i].id === id) { return i; } } return -1; }
+
+  function mkField(label, el, helper) {
+    var f = mk('div', 'ed-field'); f.appendChild(mk('label', 'ed-label', label)); f.appendChild(el);
+    if (helper) { f.appendChild(mk('div', 'helper-text', helper)); }
+    return f;
+  }
+
+  function renderSlidesTab() {
+    var panel = $('tab-slides'); clearEl(panel);
+    if (editingSlideId !== null) { renderSlideEditor(panel); return; }
+
+    var addCard = mk('div', 'ed-card'); addCard.appendChild(mk('div', 'ed-card-title', 'Nueva diapositiva'));
+    var addRow = mk('div', 'sl-item-actions'), types = [['oferta', '+ Oferta'], ['lista', '+ Lista'], ['tasa', '+ Tasa'], ['mensaje', '+ Mensaje']];
+    for (var t = 0; t < types.length; t++) {
+      (function (tp) {
+        var b = mk('button', 'btn btn-primary btn-sm', tp[1]); b.type = 'button';
+        b.addEventListener('click', function () { var s = newSlide(tp[0]); state.slides.push(s); isCreatingSlide = true; editingSlideId = s.id; renderSlidesTab(); }, false);
+        addRow.appendChild(b);
+      })(types[t]);
+    }
+    addCard.appendChild(addRow); panel.appendChild(addCard);
+
+    if (state.slides.length === 0) { panel.appendChild(mk('div', 'ed-notice ed-notice-warn', 'No hay diapositivas. Agrega una arriba.')); return; }
+
+    for (var i = 0; i < state.slides.length; i++) {
+      (function (idx, sl) {
+        var card = mk('div', 'sl-item' + (sl.active ? '' : ' inactive'));
+        card.style.borderLeftColor = sl.active ? (isHex(sl.accent) ? sl.accent : '#f59e0b') : '#52525b';
+        var top = mk('div', 'sl-item-top');
+        top.appendChild(mk('div', 'sl-item-title', (idx + 1) + '. ' + slideTitle(sl)));
+        top.appendChild(mk('div', 'sl-item-type', typeLabel(sl.type)));
+        card.appendChild(top);
+
+        var mp = [sl.active ? 'Activa' : 'Desactivada', sl.scheduleEnabled ? ('Horario: ' + sl.startTime + '-' + sl.endTime) : 'Todo el día'];
+        if (sl.type === 'oferta') { mp.push(fmtNum(toCup(sl.price, sl.currency)) + ' CUP'); }
+        if (sl.type === 'lista') { mp.push((sl.items ? sl.items.length : 0) + ' prod.'); }
+        card.appendChild(mk('div', 'sl-item-meta', mp.join(' · ')));
+
+        var act = mk('div', 'sl-item-actions');
+        var eb = mk('button', 'btn btn-primary btn-sm', 'Editar'); eb.type = 'button';
+        eb.addEventListener('click', function () { isCreatingSlide = false; editingSlideId = sl.id; pendingDeleteId = null; renderSlidesTab(); }, false);
+        act.appendChild(eb);
+        var tb = mk('button', 'btn btn-sm', sl.active ? 'Ocultar' : 'Activar'); tb.type = 'button';
+        tb.addEventListener('click', function () { sl.active = !sl.active; saveState(); renderSlidesTab(); }, false);
+        act.appendChild(tb);
+        if (idx > 0) {
+          var ub = mk('button', 'btn btn-sm', 'Subir'); ub.type = 'button';
+          ub.addEventListener('click', function () { var tmp = state.slides[idx - 1]; state.slides[idx - 1] = sl; state.slides[idx] = tmp; saveState(); renderSlidesTab(); }, false);
+          act.appendChild(ub);
+        }
+        if (idx < state.slides.length - 1) {
+          var db = mk('button', 'btn btn-sm', 'Bajar'); db.type = 'button';
+          db.addEventListener('click', function () { var tmp = state.slides[idx + 1]; state.slides[idx + 1] = sl; state.slides[idx] = tmp; saveState(); renderSlidesTab(); }, false);
+          act.appendChild(db);
+        }
+        var del = mk('button', 'btn btn-danger btn-sm', 'Borrar'); del.type = 'button';
+        del.addEventListener('click', function () { pendingDeleteId = pendingDeleteId === sl.id ? null : sl.id; renderSlidesTab(); }, false);
+        act.appendChild(del);
+        card.appendChild(act);
+
+        if (pendingDeleteId === sl.id) {
+          var cf = mk('div', 'confirm-bar'); cf.appendChild(mk('div', '', '¿Borrar esta diapositiva?'));
+          var cr = mk('div', 'ed-row'); cr.style.marginTop = '6px';
+          var yb = mk('button', 'btn btn-danger btn-sm btn-mr', 'Sí, borrar'); yb.type = 'button';
+          yb.addEventListener('click', function () { state.slides.splice(idx, 1); pendingDeleteId = null; saveState(); renderSlidesTab(); showNotice('Diapositiva eliminada.', 'ok'); }, false);
+          var nb = mk('button', 'btn btn-sm', 'No'); nb.type = 'button';
+          nb.addEventListener('click', function () { pendingDeleteId = null; renderSlidesTab(); }, false);
+          cr.appendChild(yb); cr.appendChild(nb); cf.appendChild(cr); card.appendChild(cf);
+        }
+        panel.appendChild(card);
+      })(i, state.slides[i]);
+    }
+  }
+
+  function renderSlideEditor(panel) {
+    var idx = findIdx(editingSlideId);
+    if (idx === -1) { editingSlideId = null; renderSlidesTab(); return; }
+    var draft = cloneObj(state.slides[idx]);
+    var card = mk('div', 'ed-card'); card.appendChild(mk('div', 'ed-card-title', 'Editar: ' + typeLabel(draft.type)));
+
+    var aRow = mk('label', 'ed-check-row'), aChk = document.createElement('input');
+    aChk.type = 'checkbox'; aChk.checked = !!draft.active;
+    aChk.addEventListener('change', function () { draft.active = this.checked; }, false);
+    aRow.appendChild(aChk); aRow.appendChild(document.createTextNode('Diapositiva activa')); card.appendChild(aRow);
+
+    var tc = mk('div', ''); card.appendChild(tc);
+    if (draft.type === 'oferta') {
+      var tgIn = document.createElement('input'); tgIn.type = 'text'; tgIn.value = draft.tag || ''; tgIn.placeholder = 'OFERTA, NUEVO...';
+      tgIn.addEventListener('input', function () { draft.tag = this.value; }, false); tc.appendChild(mkField('Etiqueta', tgIn));
+      var nmIn = document.createElement('input'); nmIn.type = 'text'; nmIn.value = draft.name || ''; nmIn.placeholder = 'Ej: Pollo (1 kg)';
+      nmIn.addEventListener('input', function () { draft.name = this.value; }, false); tc.appendChild(mkField('Nombre del producto', nmIn));
+      var prRow = mk('div', 'ed-row'), c1 = mk('div', 'ed-col'), c2 = mk('div', 'ed-col');
+      var prIn = document.createElement('input'); prIn.type = 'number'; prIn.step = 'any'; prIn.value = (draft.price !== '' && draft.price != null) ? draft.price : '';
+      var hint = mk('div', 'helper-text', ''); hint.style.marginBottom = '8px';
+      var upHint = function () { hint.textContent = (String(draft.currency).toUpperCase() === 'USD' && toPosNum(draft.price) > 0) ? ('Se mostrará: ' + fmtNum(toCup(draft.price, 'USD')) + ' CUP (tasa ' + state.rates.usd + ')') : ''; };
+      prIn.addEventListener('input', function () { draft.price = this.value; upHint(); }, false);
+      c1.appendChild(mkField('Precio', prIn));
+      var cuSel = document.createElement('select');
+      cuSel.appendChild(new Option('CUP', 'CUP')); cuSel.appendChild(new Option('USD', 'USD')); cuSel.value = draft.currency || 'CUP';
+      cuSel.addEventListener('change', function () { draft.currency = this.value; upHint(); }, false);
+      c2.appendChild(mkField('Moneda', cuSel)); prRow.appendChild(c1); prRow.appendChild(c2); tc.appendChild(prRow); tc.appendChild(hint); upHint();
+      var oldIn = document.createElement('input'); oldIn.type = 'number'; oldIn.step = 'any'; oldIn.value = draft.oldPrice || ''; oldIn.placeholder = 'Opcional (misma moneda)';
+      oldIn.addEventListener('input', function () { draft.oldPrice = this.value; }, false); tc.appendChild(mkField('Precio anterior tachado (opcional)', oldIn));
+      var subIn = document.createElement('input'); subIn.type = 'text'; subIn.value = draft.subtitle || '';
+      subIn.addEventListener('input', function () { draft.subtitle = this.value; }, false); tc.appendChild(mkField('Subtítulo (opcional)', subIn));
+    } else if (draft.type === 'tasa') {
+      var rtIn = document.createElement('input'); rtIn.type = 'text'; rtIn.value = draft.title || '';
+      rtIn.addEventListener('input', function () { draft.title = this.value; }, false); tc.appendChild(mkField('Título', rtIn));
+      var rnIn = document.createElement('input'); rnIn.type = 'text'; rnIn.value = draft.note || '';
+      rnIn.addEventListener('input', function () { draft.note = this.value; }, false); tc.appendChild(mkField('Nota al pie (opcional)', rnIn));
+      tc.appendChild(mk('div', 'helper-text', 'Los valores USD, EUR y MLC se editan en la pestaña Tasas.'));
+    } else if (draft.type === 'mensaje') {
+      var mtIn = document.createElement('input'); mtIn.type = 'text'; mtIn.value = draft.tag || '';
+      mtIn.addEventListener('input', function () { draft.tag = this.value; }, false); tc.appendChild(mkField('Etiqueta (opcional)', mtIn));
+      var mIn = document.createElement('textarea'); mIn.rows = 3; mIn.value = draft.message || ''; mIn.placeholder = 'Ej: Hoy hay pan caliente';
+      mIn.addEventListener('input', function () { draft.message = this.value; }, false); tc.appendChild(mkField('Texto principal', mIn));
+      var msIn = document.createElement('input'); msIn.type = 'text'; msIn.value = draft.subtitle || '';
+      msIn.addEventListener('input', function () { draft.subtitle = this.value; }, false); tc.appendChild(mkField('Subtítulo (opcional)', msIn));
+    } else if (draft.type === 'lista') {
+      var ltIn = document.createElement('input'); ltIn.type = 'text'; ltIn.value = draft.title || '';
+      ltIn.addEventListener('input', function () { draft.title = this.value; }, false); tc.appendChild(mkField('Título de la lista', ltIn));
+      if (!isArr(draft.items)) { draft.items = []; }
+      var box = mk('div', ''); tc.appendChild(mk('label', 'ed-label', 'Productos (máx. 6 visibles)')); tc.appendChild(box);
+      var drawItems = function () {
+        clearEl(box);
+        if (draft.items.length > 6) { box.appendChild(mk('div', 'ed-notice ed-notice-warn', 'Solo se mostrarán los primeros 6 productos.')); }
+        for (var k = 0; k < draft.items.length; k++) {
+          (function (pIdx, prod) {
+            var r = mk('div', 'prod-edit-row');
+            var pn = document.createElement('input'); pn.type = 'text'; pn.value = prod.name || ''; pn.placeholder = 'Producto'; pn.style.marginBottom = '6px';
+            pn.addEventListener('input', function () { prod.name = this.value; }, false); r.appendChild(pn);
+            var bt = mk('div', 'ed-row'), cp = mk('div', 'ed-col'), cm = mk('div', 'ed-col');
+            var pv = document.createElement('input'); pv.type = 'number'; pv.step = 'any'; pv.placeholder = 'Precio'; pv.value = (prod.price !== '' && prod.price != null) ? prod.price : '';
+            var pc = document.createElement('select'); pc.appendChild(new Option('CUP', 'CUP')); pc.appendChild(new Option('USD', 'USD')); pc.value = prod.currency || 'CUP';
+            var prw = mk('div', 'helper-text', '');
+            var uP = function () { prw.textContent = (String(prod.currency).toUpperCase() === 'USD' && toPosNum(prod.price) > 0) ? ('= ' + fmtNum(toCup(prod.price, 'USD')) + ' CUP') : ''; };
+            pv.addEventListener('input', function () { prod.price = this.value; uP(); }, false);
+            pc.addEventListener('change', function () { prod.currency = this.value; uP(); }, false);
+            uP();
+            var rm = mk('button', 'btn btn-danger btn-sm', 'X'); rm.type = 'button';
+            rm.addEventListener('click', function () { draft.items.splice(pIdx, 1); drawItems(); }, false);
+            cp.appendChild(pv); cm.appendChild(pc); bt.appendChild(cp); bt.appendChild(cm); bt.appendChild(rm); r.appendChild(bt); r.appendChild(prw); box.appendChild(r);
+          })(k, draft.items[k]);
+        }
+      };
+      drawItems();
+      var ap = mk('button', 'btn btn-sm btn-mb', '+ Agregar producto'); ap.type = 'button';
+      ap.addEventListener('click', function () { draft.items.push({ name: '', price: '', currency: 'CUP' }); drawItems(); }, false);
+      tc.appendChild(ap);
+    }
+
+    var sc = mk('div', 'ed-card'); sc.style.background = '#121215'; sc.appendChild(mk('div', 'ed-card-title', 'Horario y duración'));
+    var sRow = mk('label', 'ed-check-row'), sChk = document.createElement('input'); sChk.type = 'checkbox'; sChk.checked = !!draft.scheduleEnabled;
+    sRow.appendChild(sChk); sRow.appendChild(document.createTextNode('Mostrar solo entre estas horas')); sc.appendChild(sRow);
+    var tw = mk('div', 'ed-row' + (draft.scheduleEnabled ? '' : ' hidden'));
+    var stIn = document.createElement('input'); stIn.type = 'text'; stIn.value = draft.startTime || '08:00'; stIn.placeholder = 'HH:MM';
+    stIn.addEventListener('input', function () { draft.startTime = this.value; }, false);
+    var enIn = document.createElement('input'); enIn.type = 'text'; enIn.value = draft.endTime || '20:00'; enIn.placeholder = 'HH:MM';
+    enIn.addEventListener('input', function () { draft.endTime = this.value; }, false);
+    var tc1 = mk('div', 'ed-col'), tc2 = mk('div', 'ed-col');
+    tc1.appendChild(mkField('Desde (HH:MM)', stIn)); tc2.appendChild(mkField('Hasta (HH:MM)', enIn));
+    tw.appendChild(tc1); tw.appendChild(tc2); sc.appendChild(tw);
+    sChk.addEventListener('change', function () { draft.scheduleEnabled = this.checked; tw.className = 'ed-row' + (this.checked ? '' : ' hidden'); }, false);
+    var durIn = document.createElement('input'); durIn.type = 'number'; durIn.min = '0'; durIn.max = '120'; durIn.value = draft.duration || 0;
+    durIn.addEventListener('input', function () { draft.duration = this.value; }, false);
+    sc.appendChild(mkField('Segundos propios (0 = global)', durIn)); card.appendChild(sc);
+
+    var yc = mk('div', 'ed-card'); yc.style.background = '#121215'; yc.appendChild(mk('div', 'ed-card-title', 'Colores y tamaño de letra'));
+    var prev = mk('div', 'preview-box', 'Ejemplo de color y contraste');
+    var bgIn = document.createElement('input'), txIn = document.createElement('input'), acIn = document.createElement('input');
+    var uPrev = function () {
+      prev.style.backgroundColor = isHex(draft.bg) ? draft.bg : '#09090b';
+      prev.style.color = isHex(draft.text) ? draft.text : '#ffffff';
+      prev.style.borderColor = isHex(draft.accent) ? draft.accent : '#f59e0b';
+      prev.style.fontWeight = '900';
+      prev.style.fontSize = (draft.fontSize === 'small' ? 12 : (draft.fontSize === 'large' ? 17 : (draft.fontSize === 'xlarge' ? 20 : 14))) + 'px';
+    };
+    var pg = mk('div', 'palette-grid');
+    for (var p = 0; p < PALETTES.length; p++) {
+      (function (pal) {
+        var pb = mk('button', 'palette-btn', pal.name); pb.type = 'button';
+        pb.style.backgroundColor = pal.bg; pb.style.color = pal.text; pb.style.borderColor = pal.accent;
+        pb.addEventListener('click', function () { draft.bg = pal.bg; draft.text = pal.text; draft.accent = pal.accent; bgIn.value = pal.bg; txIn.value = pal.text; acIn.value = pal.accent; uPrev(); }, false);
+        pg.appendChild(pb);
+      })(PALETTES[p]);
+    }
+    yc.appendChild(pg);
+    bgIn.type = 'text'; bgIn.value = draft.bg || '#09090b'; txIn.type = 'text'; txIn.value = draft.text || '#ffffff'; acIn.type = 'text'; acIn.value = draft.accent || '#f59e0b';
+    bgIn.addEventListener('input', function () { draft.bg = this.value; uPrev(); }, false);
+    txIn.addEventListener('input', function () { draft.text = this.value; uPrev(); }, false);
+    acIn.addEventListener('input', function () { draft.accent = this.value; uPrev(); }, false);
+    var hr = mk('div', 'ed-row'), h1 = mk('div', 'ed-col'), h2 = mk('div', 'ed-col'), h3 = mk('div', 'ed-col');
+    h1.appendChild(mkField('Fondo', bgIn)); h2.appendChild(mkField('Texto', txIn)); h3.appendChild(mkField('Acento', acIn));
+    hr.appendChild(h1); hr.appendChild(h2); hr.appendChild(h3); yc.appendChild(hr);
+    var szSel = document.createElement('select');
+    szSel.appendChild(new Option('Pequeño', 'small')); szSel.appendChild(new Option('Normal', 'normal'));
+    szSel.appendChild(new Option('Grande', 'large')); szSel.appendChild(new Option('Enorme', 'xlarge'));
+    szSel.value = draft.fontSize || 'normal';
+    szSel.addEventListener('change', function () { draft.fontSize = this.value; uPrev(); }, false);
+    yc.appendChild(mkField('Tamaño de letra', szSel)); yc.appendChild(prev); uPrev(); card.appendChild(yc);
+
+    var br = mk('div', 'ed-row');
+    var sv = mk('button', 'btn btn-green ed-col', 'Guardar'); sv.type = 'button';
+    sv.addEventListener('click', function () {
+      if (draft.scheduleEnabled && (parseMin(draft.startTime) === -1 || parseMin(draft.endTime) === -1)) { showNotice('Usa formato HH:MM en el horario (ej. 08:00).', 'err'); return; }
+      if (!isHex(draft.bg)) { draft.bg = '#09090b'; }
+      if (!isHex(draft.text)) { draft.text = '#ffffff'; }
+      if (!isHex(draft.accent)) { draft.accent = '#f59e0b'; }
+      draft.duration = parseInt(draft.duration, 10) || 0;
+      if (draft.type === 'oferta') { draft.price = toPosNum(draft.price); draft.oldPrice = toPosNum(draft.oldPrice); }
+      if (draft.type === 'lista') {
+        var clean = [];
+        for (var j = 0; j < draft.items.length; j++) {
+          var nm = trimStr(draft.items[j].name), pv = toPosNum(draft.items[j].price);
+          if (nm && pv > 0) { clean.push({ name: nm, price: pv, currency: String(draft.items[j].currency).toUpperCase() === 'USD' ? 'USD' : 'CUP' }); }
+        }
+        draft.items = clean;
+      }
+      state.slides[idx] = draft; saveState(); editingSlideId = null; isCreatingSlide = false; renderSlidesTab(); showNotice('Diapositiva guardada.', 'ok');
+    }, false);
+    var cn = mk('button', 'btn ed-col', 'Cancelar'); cn.type = 'button';
+    cn.addEventListener('click', function () { if (isCreatingSlide) { state.slides.splice(idx, 1); } editingSlideId = null; isCreatingSlide = false; renderSlidesTab(); }, false);
+    br.appendChild(sv); br.appendChild(cn); card.appendChild(br); panel.appendChild(card);
+  }
+
+  function renderRatesTab() {
+    var panel = $('tab-rates'); clearEl(panel);
+    if (isRateStale()) { panel.appendChild(mk('div', 'ed-notice ed-notice-err', 'Tasa desactualizada (>24 horas).')); }
+
+    var card = mk('div', 'ed-card'); card.appendChild(mk('div', 'ed-card-title', 'Tasas manuales (a CUP)'));
+    var rr = mk('div', 'ed-row'), c1 = mk('div', 'ed-col'), c2 = mk('div', 'ed-col'), c3 = mk('div', 'ed-col');
+    var uIn = document.createElement('input'); uIn.type = 'number'; uIn.step = 'any'; uIn.value = state.rates.usd;
+    var eIn = document.createElement('input'); eIn.type = 'number'; eIn.step = 'any'; eIn.value = state.rates.eur;
+    var mIn = document.createElement('input'); mIn.type = 'number'; mIn.step = 'any'; mIn.value = state.rates.mlc;
+    c1.appendChild(mkField('USD → CUP', uIn)); c2.appendChild(mkField('EUR → CUP', eIn)); c3.appendChild(mkField('MLC → CUP', mIn));
+    rr.appendChild(c1); rr.appendChild(c2); rr.appendChild(c3); card.appendChild(rr);
+
+    var dIn = document.createElement('input'); dIn.type = 'text'; dIn.value = state.rates.updatedAt ? fmtDateTime(state.rates.updatedAt) : '';
+    card.appendChild(mkField('Última actualización (DD/MM/YYYY HH:MM)', dIn));
+
+    var saveRates = function (useNow) {
+      var u = toPosNum(uIn.value), e = toPosNum(eIn.value), m = toPosNum(mIn.value);
+      if (!u || !e || !m) { showNotice('Ingresa valores positivos válidos.', 'err'); return; }
+      var dt = useNow ? Date.now() : parseDateInput(dIn.value);
+      if (!dt) { showNotice('Formato de fecha inválido (DD/MM/YYYY HH:MM).', 'err'); return; }
+      state.rates.usd = u; state.rates.eur = e; state.rates.mlc = m; state.rates.updatedAt = dt;
+      saveState(); updateStaleBanner(); renderRatesTab(); showNotice('Tasas guardadas.', 'ok');
+    };
+    var sr = mk('div', 'ed-row');
+    var bNow = mk('button', 'btn btn-green ed-col', 'Guardar (fecha ahora)'); bNow.type = 'button';
+    bNow.addEventListener('click', function () { saveRates(true); }, false);
+    var bDt = mk('button', 'btn ed-col', 'Guardar con fecha'); bDt.type = 'button';
+    bDt.addEventListener('click', function () { saveRates(false); }, false);
+    sr.appendChild(bNow); sr.appendChild(bDt); card.appendChild(sr); panel.appendChild(card);
+
+    var fc = mk('div', 'ed-card'); fc.appendChild(mk('div', 'ed-card-title', 'Actualización opcional por URL (fetch)'));
+    var urlIn = document.createElement('input'); urlIn.type = 'text'; urlIn.value = state.settings.ratesUrl || ''; urlIn.placeholder = '[PEGA AQUÍ LA URL DE TU WORKER]';
+    fc.appendChild(mkField('URL del Worker (JSON)', urlIn, 'Si falla o no hay internet, conserva la última tasa guardada.'));
+    var fr = mk('div', 'ed-row');
+    var su = mk('button', 'btn ed-col', 'Guardar URL'); su.type = 'button';
+    su.addEventListener('click', function () { state.settings.ratesUrl = trimStr(urlIn.value); saveState(); showNotice('URL guardada.', 'ok'); }, false);
+    var ft = mk('button', 'btn btn-primary ed-col', 'Actualizar ahora'); ft.type = 'button';
+    ft.addEventListener('click', function () {
+      state.settings.ratesUrl = trimStr(urlIn.value); saveState(); ft.disabled = true; ft.textContent = 'Consultando...';
+      fetchRates(true, function (ok, msg) { renderRatesTab(); showNotice(msg, ok ? 'ok' : 'err'); });
+    }, false);
+    fr.appendChild(su); fr.appendChild(ft); fc.appendChild(fr);
+
+    var dtg = mk('button', 'btn btn-sm', diagVisible ? 'Ocultar diagnóstico JSON' : 'Mostrar diagnóstico JSON');
+    dtg.type = 'button'; dtg.style.marginTop = '12px';
+    dtg.addEventListener('click', function () { diagVisible = !diagVisible; renderRatesTab(); }, false);
+    fc.appendChild(dtg);
+    if (diagVisible) {
+      fc.appendChild(mk('div', 'diag-box', 'URL: ' + (lastDiag.url || '(ninguna)') + '\nEstado: ' + lastDiag.status + '\nHora: ' + (lastDiag.time || '-') + '\n\n--- JSON CRUDO ---\n' + (lastDiag.raw || '(vacío)') + '\n\n--- parseRatesResponse() ---\n' + (lastDiag.parsed || '-')));
+    }
+    panel.appendChild(fc);
+  }
+
+  function splitCsv(line, sep) {
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i);
+      if (ch === '"') { if (q && line.charAt(i + 1) === '"') { cur += '"'; i++; } else { q = !q; } }
+      else if (ch === sep && !q) { out.push(trimStr(cur)); cur = ''; }
+      else { cur += ch; }
+    }
+    out.push(trimStr(cur));
+    return out;
+  }
+
+  function parseProducts(rawText) {
+    var text = trimStr(rawText), items = [], errors = [];
+    if (!text) { return { items: items, errors: ['Pega datos CSV o JSON primero.'] }; }
+    if (text.charAt(0) === '[' || text.charAt(0) === '{') {
+      try {
+        var data = JSON.parse(text), arr = isArr(data) ? data : (data.productos || data.products || data.items || [data]);
+        for (var i = 0; i < arr.length; i++) {
+          var o = arr[i], nm = '', pr = 0, cu = 'CUP';
+          if (isArr(o)) { nm = trimStr(o[0]); pr = toPosNum(o[1]); cu = trimStr(o[2] || 'CUP').toUpperCase(); }
+          else if (o && typeof o === 'object') { nm = trimStr(o.nombre || o.name || o.producto || ''); pr = toPosNum(o.precio || o.price); cu = trimStr(o.moneda || o.currency || 'CUP').toUpperCase(); }
+          if (nm && pr > 0) { items.push({ name: nm, price: pr, currency: cu === 'USD' ? 'USD' : 'CUP' }); }
+          else { errors.push('JSON #' + (i + 1) + ' incompleto.'); }
+        }
+        return { items: items, errors: errors };
+      } catch (e) { return { items: [], errors: ['Error de sintaxis en el JSON.'] }; }
+    }
+    var lines = text.split(/\r?\n/);
+    for (var j = 0; j < lines.length; j++) {
+      var line = trimStr(lines[j]); if (!line) { continue; }
+      var cols = splitCsv(line, line.indexOf(';') !== -1 ? ';' : ',');
+      if (j === 0 && cols[0].toLowerCase() === 'nombre') { continue; }
+      var cn = cols[0] || '', cp = toPosNum(cols[1]), cc = trimStr(cols[2] || 'CUP').toUpperCase();
+      if (cn && cp > 0) { items.push({ name: cn, price: cp, currency: cc === 'USD' ? 'USD' : 'CUP' }); }
+      else { errors.push('Línea ' + (j + 1) + ' omitida.'); }
+    }
+    return { items: items, errors: errors };
+  }
+
+  function renderImportTab() {
+    var panel = $('tab-import'); clearEl(panel);
+    var card = mk('div', 'ed-card'); card.appendChild(mk('div', 'ed-card-title', 'Importar productos (CSV o JSON)'));
+    card.appendChild(mk('div', 'helper-text', 'Columnas: nombre, precio, moneda (CUP o USD).'));
+    var ta = document.createElement('textarea'); ta.rows = 6; ta.style.margin = '8px 0';
+    ta.placeholder = 'nombre,precio,moneda\nArroz (lb),220,CUP\nPollo 1kg,3,USD'; card.appendChild(ta);
+
+    var ds = document.createElement('select');
+    ds.appendChild(new Option('Crear nueva(s) Lista(s) de 6 en 6', 'new_list'));
+    ds.appendChild(new Option('Crear una Oferta por producto', 'new_offers'));
+    for (var i = 0; i < state.slides.length; i++) {
+      if (state.slides[i].type === 'lista') { ds.appendChild(new Option('Agregar a: ' + (state.slides[i].title || 'Lista'), 'append_' + state.slides[i].id)); }
+    }
+    card.appendChild(mkField('Destino', ds));
+    var prev = mk('div', ''); prev.style.marginTop = '10px';
+    var br = mk('div', 'ed-row');
+    var vb = mk('button', 'btn ed-col', 'Validar'); vb.type = 'button';
+    vb.addEventListener('click', function () {
+      clearEl(prev); var res = parseProducts(ta.value);
+      if (res.items.length > 0) { prev.appendChild(mk('div', 'ed-notice ed-notice-ok', 'Detectados ' + res.items.length + ' productos válidos.')); }
+      if (res.errors.length > 0) { prev.appendChild(mk('div', 'ed-notice ed-notice-warn', res.errors.slice(0, 4).join(' | '))); }
+    }, false);
+    var ib = mk('button', 'btn btn-primary ed-col', 'Importar'); ib.type = 'button';
+    ib.addEventListener('click', function () {
+      var res = parseProducts(ta.value);
+      if (res.items.length === 0) { showNotice('Sin productos válidos.', 'err'); return; }
+      var dest = ds.value;
+      if (dest === 'new_list') {
+        var idx = 0, part = 1;
+        while (idx < res.items.length) {
+          var sl = newSlide('lista');
+          sl.title = res.items.length > 6 ? ('Precios (' + part + ')') : 'Precios importados';
+          sl.items = res.items.slice(idx, idx + 6); state.slides.push(sl); idx += 6; part++;
+        }
+      } else if (dest === 'new_offers') {
+        for (var k = 0; k < res.items.length; k++) {
+          var of = newSlide('oferta'); of.name = res.items[k].name; of.price = res.items[k].price; of.currency = res.items[k].currency; state.slides.push(of);
+        }
+      } else {
+        var tid = dest.replace('append_', ''), ti = findIdx(tid);
+        if (ti !== -1) { if (!isArr(state.slides[ti].items)) { state.slides[ti].items = []; } for (var m = 0; m < res.items.length; m++) { state.slides[ti].items.push(res.items[m]); } }
+      }
+      saveState(); ta.value = ''; clearEl(prev); showNotice('Importados ' + res.items.length + ' productos.', 'ok');
+    }, false);
+    br.appendChild(vb); br.appendChild(ib); card.appendChild(br); card.appendChild(prev); panel.appendChild(card);
+  }
+
+  function renderSettingsTab() {
+    var panel = $('tab-settings'); clearEl(panel);
+    var gc = mk('div', 'ed-card'); gc.appendChild(mk('div', 'ed-card-title', 'Configuración general'));
+    var rIn = document.createElement('input'); rIn.type = 'number'; rIn.min = '2'; rIn.max = '120'; rIn.value = state.settings.rotationSeconds;
+    gc.appendChild(mkField('Segundos por diapositiva (global)', rIn));
+    var rnd = document.createElement('select');
+    rnd.appendChild(new Option('Exacto (al peso CUP)', '1')); rnd.appendChild(new Option('Múltiplo de 5 CUP', '5'));
+    rnd.appendChild(new Option('Múltiplo de 10 CUP', '10')); rnd.appendChild(new Option('Múltiplo de 50 CUP', '50')); rnd.appendChild(new Option('Múltiplo de 100 CUP', '100'));
+    rnd.value = String(state.settings.usdRounding || 10);
+    gc.appendChild(mkField('Redondeo USD → CUP', rnd));
+    var uRow = mk('label', 'ed-check-row'), uChk = document.createElement('input'); uChk.type = 'checkbox'; uChk.checked = !!state.settings.showUsdOriginal;
+    uRow.appendChild(uChk); uRow.appendChild(document.createTextNode('Mostrar precio original ($USD) pequeño')); gc.appendChild(uRow);
+    var sg = mk('button', 'btn btn-green btn-block', 'Guardar ajustes'); sg.type = 'button'; sg.style.marginTop = '8px';
+    sg.addEventListener('click', function () {
+      var r = parseInt(rIn.value, 10);
+      if (isNaN(r) || r < 2 || r > 120) { showNotice('Tiempo entre 2 y 120 segundos.', 'err'); return; }
+      state.settings.rotationSeconds = r; state.settings.usdRounding = parseInt(rnd.value, 10) || 1; state.settings.showUsdOriginal = uChk.checked;
+      saveState(); showNotice('Ajustes guardados.', 'ok');
+    }, false);
+    gc.appendChild(sg); gc.appendChild(mk('div', 'helper-text', 'Auto-recarga automática cada 3 horas para liberar memoria.')); panel.appendChild(gc);
+
+    var pc = mk('div', 'ed-card'); pc.appendChild(mk('div', 'ed-card-title', 'Cambiar PIN de 4 dígitos'));
+    var pr = mk('div', 'ed-row'), p1c = mk('div', 'ed-col'), p2c = mk('div', 'ed-col');
+    var nPin = document.createElement('input'); nPin.type = 'password'; nPin.maxLength = 4; nPin.placeholder = 'Nuevo PIN'; nPin.setAttribute('inputmode', 'numeric'); nPin.setAttribute('pattern', '[0-9]*');
+    var cPin = document.createElement('input'); cPin.type = 'password'; cPin.maxLength = 4; cPin.placeholder = 'Confirmar'; cPin.setAttribute('inputmode', 'numeric'); cPin.setAttribute('pattern', '[0-9]*');
+    p1c.appendChild(nPin); p2c.appendChild(cPin); pr.appendChild(p1c); pr.appendChild(p2c); pc.appendChild(pr);
+    var pb = mk('button', 'btn btn-primary btn-block', 'Actualizar PIN'); pb.type = 'button'; pb.style.marginTop = '8px';
+    pb.addEventListener('click', function () {
+      var a = trimStr(nPin.value), b = trimStr(cPin.value);
+      if (!/^\d{4}$/.test(a)) { showNotice('El PIN debe tener 4 números.', 'err'); return; }
+      if (a !== b) { showNotice('Los PIN no coinciden.', 'err'); return; }
+      state.settings.pin = a; saveState(); nPin.value = ''; cPin.value = ''; showNotice('PIN actualizado.', 'ok');
+    }, false);
+    pc.appendChild(pb); panel.appendChild(pc);
+
+    var bc = mk('div', 'ed-card'); bc.appendChild(mk('div', 'ed-card-title', 'Copia de seguridad completa'));
+    var ta = document.createElement('textarea'); ta.rows = 5; ta.style.marginBottom = '8px'; ta.placeholder = 'Aquí aparecerá el JSON o pega uno para restaurar...'; bc.appendChild(ta);
+    var b1 = mk('div', 'ed-row'); b1.style.marginBottom = '8px';
+    var eb = mk('button', 'btn btn-primary ed-col', 'Exportar JSON'); eb.type = 'button';
+    eb.addEventListener('click', function () { ta.value = JSON.stringify(state, null, 2); ta.focus(); ta.select(); showNotice('Respaldo generado abajo. Cópialo en Notas.', 'ok'); }, false);
+    var cb = mk('button', 'btn ed-col', 'Copiar texto'); cb.type = 'button';
+    cb.addEventListener('click', function () {
+      if (!ta.value) { ta.value = JSON.stringify(state, null, 2); }
+      ta.focus(); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      showNotice(ok ? 'Copiado al portapapeles.' : 'Texto seleccionado: pulsa Copiar.', ok ? 'ok' : 'warn');
+    }, false);
+    b1.appendChild(eb); b1.appendChild(cb); bc.appendChild(b1);
+
+    var rb = mk('button', 'btn btn-green btn-block', 'Importar / Restaurar JSON pegado'); rb.type = 'button';
+    rb.addEventListener('click', function () {
+      var raw = trimStr(ta.value); if (!raw) { showNotice('Pega un JSON primero.', 'err'); return; }
+      try {
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !parsed.slides) { showNotice('JSON no válido para la cartelera.', 'err'); return; }
+        pendingRestoreJson = parsed; renderSettingsTab();
+      } catch (e) { showNotice('Error de sintaxis en el JSON.', 'err'); }
+    }, false);
+    bc.appendChild(rb);
+
+    if (pendingRestoreJson) {
+      var rcf = mk('div', 'confirm-bar'); rcf.appendChild(mk('div', '', '¿Reemplazar toda la cartelera (' + (pendingRestoreJson.slides.length || 0) + ' diapositivas)?'));
+      var rcr = mk('div', 'ed-row'); rcr.style.marginTop = '6px';
+      var ry = mk('button', 'btn btn-green btn-sm btn-mr', 'Sí, restaurar'); ry.type = 'button';
+      ry.addEventListener('click', function () { state = normalizeState(pendingRestoreJson); pendingRestoreJson = null; saveState(); updateStaleBanner(); renderSettingsTab(); showNotice('Copia restaurada.', 'ok'); }, false);
+      var rn = mk('button', 'btn btn-sm', 'Cancelar'); rn.type = 'button';
+      rn.addEventListener('click', function () { pendingRestoreJson = null; renderSettingsTab(); }, false);
+      rcr.appendChild(ry); rcr.appendChild(rn); rcf.appendChild(rcr); bc.appendChild(rcf);
+    }
+
+    var rs = mk('button', 'btn btn-danger btn-block', 'Restaurar datos de ejemplo'); rs.type = 'button'; rs.style.marginTop = '12px';
+    rs.addEventListener('click', function () { pendingResetConfirm = !pendingResetConfirm; renderSettingsTab(); }, false);
+    bc.appendChild(rs);
+    if (pendingResetConfirm) {
+      var scf = mk('div', 'confirm-bar'); scf.appendChild(mk('div', '', '¿Borrar todo y volver a los ejemplos (PIN 1234)?'));
+      var scr = mk('div', 'ed-row'); scr.style.marginTop = '6px';
+      var sy = mk('button', 'btn btn-danger btn-sm btn-mr', 'Sí, restaurar'); sy.type = 'button';
+      sy.addEventListener('click', function () { state = getDefaultState(); saveState(); pendingResetConfirm = false; updateStaleBanner(); renderSettingsTab(); showNotice('Datos restaurados (PIN 1234).', 'ok'); }, false);
+      var sn = mk('button', 'btn btn-sm', 'No'); sn.type = 'button';
+      sn.addEventListener('click', function () { pendingResetConfirm = false; renderSettingsTab(); }, false);
+      scr.appendChild(sy); scr.appendChild(sn); scf.appendChild(scr); bc.appendChild(scf);
+    }
+    panel.appendChild(bc);
+  }
+
+  function init() {
+    state = loadState();
+    bindHotspot();
+    bindPin();
+    $('btn-exit-editor').addEventListener('click', closeEditor, false);
+    var tabs = document.querySelectorAll('.ed-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); }, false);
+    }
+    startSignage();
+    setInterval(updateClock, 1000);
+    if (isValidUrl(state.settings.ratesUrl)) {
+      fetchRates(false, function (ok) { if (ok && !editorOpen) { startSignage(); } });
+    }
+  }
+
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init, false); }
+  else { init(); }
+})();
+</script>
+</body>
+</html>
