@@ -83,6 +83,25 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
 @-webkit-keyframes shake { 0%, 100% { -webkit-transform: translateX(0); } 10% { -webkit-transform: translateX(-1.8vmin) rotate(-3deg); } 20% { -webkit-transform: translateX(1.8vmin) rotate(3deg); } 30% { -webkit-transform: translateX(-1.6vmin) rotate(-3deg); } 40% { -webkit-transform: translateX(1.6vmin) rotate(3deg); } 50% { -webkit-transform: translateX(-1.3vmin) rotate(-2deg); } 60% { -webkit-transform: translateX(1.3vmin) rotate(2deg); } 70% { -webkit-transform: translateX(-0.9vmin); } 80% { -webkit-transform: translateX(0.9vmin); } 90% { -webkit-transform: translateX(-0.4vmin); } }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 10% { transform: translateX(-1.8vmin) rotate(-3deg); } 20% { transform: translateX(1.8vmin) rotate(3deg); } 30% { transform: translateX(-1.6vmin) rotate(-3deg); } 40% { transform: translateX(1.6vmin) rotate(3deg); } 50% { transform: translateX(-1.3vmin) rotate(-2deg); } 60% { transform: translateX(1.3vmin) rotate(2deg); } 70% { transform: translateX(-0.9vmin); } 80% { transform: translateX(0.9vmin); } 90% { transform: translateX(-0.4vmin); } }
 
+/* ---------- Gestos nuevos (todos de un solo disparo, solo transform/opacity) ---------- */
+.a-purr { -webkit-animation: purr 0.24s ease-in-out 7; animation: purr 0.24s ease-in-out 7; }
+.a-grunt { -webkit-animation: grunt 0.4s ease-in-out 1; animation: grunt 0.4s ease-in-out 1; }
+.a-crackle { -webkit-animation: crackle 0.45s ease-in-out 1; animation: crackle 0.45s ease-in-out 1; }
+@-webkit-keyframes purr { 0%, 100% { -webkit-transform: translateX(0) rotate(0deg) scale(1, 1); } 25% { -webkit-transform: translateX(-0.3vmin) rotate(-0.9deg) scale(1.02, 0.985); } 75% { -webkit-transform: translateX(0.3vmin) rotate(0.9deg) scale(1.02, 0.985); } }
+@keyframes purr { 0%, 100% { transform: translateX(0) rotate(0deg) scale(1, 1); } 25% { transform: translateX(-0.3vmin) rotate(-0.9deg) scale(1.02, 0.985); } 75% { transform: translateX(0.3vmin) rotate(0.9deg) scale(1.02, 0.985); } }
+@-webkit-keyframes grunt { 0%, 100% { -webkit-transform: rotate(0deg); } 25% { -webkit-transform: rotate(-2deg); } 50% { -webkit-transform: rotate(2deg); } 75% { -webkit-transform: rotate(-1.2deg); } }
+@keyframes grunt { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } 75% { transform: rotate(-1.2deg); } }
+@-webkit-keyframes crackle { 0%, 100% { -webkit-transform: scale(1, 1); } 40% { -webkit-transform: scale(1.05, 0.95); } 70% { -webkit-transform: scale(0.98, 1.03); } }
+@keyframes crackle { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(1.05, 0.95); } 70% { transform: scale(0.98, 1.03); } }
+/* Hundirse al dormir: una sola transición de transform */
+#mAct { -webkit-transition: -webkit-transform 1.4s ease; transition: transform 1.4s ease; }
+#mascotWrap.sleeping #mAct { -webkit-transform: translateY(1.4vmin); transform: translateY(1.4vmin); }
+/* Leño para la meta: un solo elemento, una sola caída */
+#lena { position: absolute; left: 50%; top: 70%; width: 10vmin; height: 3.6vmin; margin-left: -5vmin; box-sizing: border-box; border-radius: 1.8vmin; background: #8a5a2b; border-right: 1.2vmin solid #d9b27c; opacity: 0; display: none; z-index: 14; pointer-events: none; }
+#lena.go { -webkit-animation: lena 1.3s ease-in 1 both; animation: lena 1.3s ease-in 1 both; }
+@-webkit-keyframes lena { 0% { opacity: 0; -webkit-transform: translateY(-34vmin) rotate(-30deg); } 12% { opacity: 1; } 75% { opacity: 1; -webkit-transform: translateY(0) rotate(8deg) scale(1); } 100% { opacity: 0; -webkit-transform: translateY(1vmin) rotate(8deg) scale(0.2); } }
+@keyframes lena { 0% { opacity: 0; transform: translateY(-34vmin) rotate(-30deg); } 12% { opacity: 1; } 75% { opacity: 1; transform: translateY(0) rotate(8deg) scale(1); } 100% { opacity: 0; transform: translateY(1vmin) rotate(8deg) scale(0.2); } }
+
 /* ---------- Confeti ---------- */
 #confetti { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 15; overflow: hidden; }
 .cf { position: absolute; top: -5vmin; width: 2.2vmin; height: 3.4vmin; opacity: 0; }
@@ -176,6 +195,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     </div>
     <div id="mascotWrap">
       <div id="shadow"></div>
+      <div id="lena"></div>
       <div class="zz" id="z1">z</div><div class="zz" id="z2">Z</div><div class="zz" id="z3">Z</div>
       <div id="mDrag"><div id="mAct">
 <svg id="svg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
@@ -605,6 +625,13 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
   var MSG_SUSTO = ["¡AAAH! ¡Qué susto!", "¡Ay! ¡Me asustaron!", "¡Uy! Casi me apago del susto."];
   var MSG_SUELTA = ["Uf... ya estoy de vuelta en mi sitio. A trabajar.", "Qué mareo. La próxima avisen antes, ¿sí?", "¡Listo! Volví a mi lugar. Aquí nadie me mueve."];
 
+  var MSG_CARICIA = ["Mmm... eso sí se llama buen trato.", "Ay, qué calentito. Sigan así.", "Si siempre fueran así de amables, me ablando del todo."];
+  var MSG_FALTA = ["Sin leña, claro. Nadie se acuerda de la llama.", "Estoy a media llama. Gracias por nada.", "Un toque tampoco cuesta, ¿no?"];
+  var MSG_AVIVA = ["¡Por fin leña! Ya me estaba apagando.", "¡Eso! Así sí se trabaja con calor.", "Gracias. Que no se repita tanto el abandono."];
+  var MSG_PRESUMIDA = ["Pueden aplaudir. Una llama así de buena no se ve todos los días.", "Yo ya sabía que lo lograban. Con una llama como yo al lado, cómo no.", "Meta cumplida y yo sin despeinarme. Así se trabaja."];
+  /* Frases sarcásticas (las primeras 10 de la lista nueva): la llama gruñe antes de decirlas */
+  var SARC = NUEVAS.slice(0, 10);
+
   function $(id) { return document.getElementById(id); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function trim(s) { return String(s).replace(/^\s+|\s+$/g, ''); }
@@ -671,7 +698,8 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
   var fired = {};
   var S = { dia: '', dormida: false, noche: false, celebrando: false, hold: 0, despiertaHasta: 0,
             ojos: 'open', lastTap: 0, golpes: 0, lastGolpe: 0, mood: 'calm', moodUntil: 0,
-            dragMsgAt: 0, trUntil: 0, tx: 0, ty: 0, al: 0, ar: 0, lx: 0, ly: 0, mouth: 'flat' };
+            dragMsgAt: 0, trUntil: 0, tx: 0, ty: 0, al: 0, ar: 0, lx: 0, ly: 0, mouth: 'flat',
+            lastTouch: Date.now(), falta: false, bl: 0, wk: 0, jar: 0, chin: 0, pres: false, fijo: 0, ocup: 0, ultOca: 0, mastica: false };
   function loadFired() {
     try {
       var s = window.localStorage.getItem(KEYF), o;
@@ -828,18 +856,18 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
       c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       c.setAttribute('r', '1.8'); c.setAttribute('fill', '#cdeeff'); c.setAttribute('opacity', '0');
       sparksG.appendChild(c);
-      sparks.push({ el: c, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1 });
+      sparks.push({ el: c, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, sz: 1.8 });
     }
   }
   function chispas(dt, tipY, sw, h) {
-    var i, s, k;
-    if (Fx.size > 0.8 && Math.random() < dt * (3 + h * 12)) {
+    var i, s, k, enoj = (S.mood === 'annoyed' || S.mood === 'angry' || S.mood === 'furious') && !S.dormida;
+    if (Fx.size > 0.8 && Math.random() < dt * (3 + h * 12 + (enoj ? 10 : 0))) {
       for (i = 0; i < NS; i++) {
         if (sparks[i].life <= 0) {
           s = sparks[i];
           s.x = 100 + sw * 0.6 + (Math.random() - 0.5) * 34; s.y = tipY + Math.random() * 40;
           s.vx = (Math.random() - 0.5) * 22 + sw * 0.4; s.vy = -(24 + Math.random() * 34 + h * 25);
-          s.max = 1 + Math.random() * 0.9; s.life = s.max;
+          s.max = enoj ? 0.35 + Math.random() * 0.45 : 1 + Math.random() * 0.9; s.life = s.max; s.sz = enoj ? 1.1 : 1.8;
           break;
         }
       }
@@ -850,8 +878,21 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
         s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
         k = s.life > 0 ? s.life / s.max : 0;
         s.el.setAttribute('cx', s.x.toFixed(1)); s.el.setAttribute('cy', s.y.toFixed(1));
-        s.el.setAttribute('opacity', k.toFixed(2)); s.el.setAttribute('r', (0.8 + 1.8 * k).toFixed(2));
+        s.el.setAttribute('opacity', k.toFixed(2)); s.el.setAttribute('r', (0.6 + s.sz * k).toFixed(2));
       } else if (s.el.getAttribute('opacity') !== '0') { s.el.setAttribute('opacity', '0'); }
+    }
+  }
+
+  /* Ráfaga chica de chispas (reutiliza el mismo pozo de 8) */
+  function rafaga(n) {
+    var i, s, c = 0, hs = Fx.size * (1 + 0.2 * Fx.heat), tipY = 226 - 188 * hs * 0.8;
+    for (i = 0; i < NS && c < n; i++) {
+      s = sparks[i];
+      if (s.life <= 0) {
+        s.x = 100 + Fx.sway * 0.6 + (Math.random() - 0.5) * 40; s.y = tipY + Math.random() * 50;
+        s.vx = (Math.random() - 0.5) * 36; s.vy = -(26 + Math.random() * 40);
+        s.max = 0.45 + Math.random() * 0.4; s.life = s.max; s.sz = 1.1; c++;
+      }
     }
   }
 
@@ -875,7 +916,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
       mL.setAttribute('d', MOUTH[k]); mL.style.display = ''; mO.style.display = 'none';
     }
   }
-  function mouthRest() { return S.yawn ? 'big' : S.celebrando ? 'big' : (S.dormida ? 't1' : MOODS[S.mood].rest); }
+  function mouthRest() { return S.yawn ? 'big' : S.mastica ? 't2' : S.celebrando ? 'big' : (S.dormida ? 't1' : MOODS[S.mood].rest); }
   function setArm(l, r) { S.al = l; S.ar = r; }
 
   /* Animaciones por tiempo (para brazos) */
@@ -936,7 +977,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
 
   /* ---------- Expresión ---------- */
   function expresion(dt, now) {
-    var m, k = Math.min(1, dt * 9), tx, ty, rest, trk = !P.dragging && now < S.trUntil && !S.dormida;
+    var jt, cv, cl, m, k = Math.min(1, dt * 9), tx, ty, rest, trk = !P.dragging && now < S.trUntil && !S.dormida;
     if (S.moodUntil && now > S.moodUntil) {
       S.moodUntil = 0;
       setMood(S.celebrando ? 'happy' : 'calm');
@@ -944,8 +985,11 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     }
     m = MOODS[S.mood];
     E.brow += (m.brow - E.brow) * k; E.dy += (m.dy - E.dy) * k; E.cover += (m.cover - E.cover) * k; E.lid += (m.lid - E.lid) * k;
+    jt = (!S.dormida && !S.celebrando && !P.dragging && (S.mood === 'annoyed' || S.mood === 'angry' || S.mood === 'furious')) ? 1 : 0;
+    S.jar += (jt - S.jar) * Math.min(1, dt * 5);
+    S.chin += ((S.pres ? 1 : 0) - S.chin) * k;
     Fx.heatT = S.dormida ? 0 : Math.max(m.heat, P.dragging ? 0.3 : 0);
-    Fx.sizeT = S.dormida ? 0.55 : 1;
+    Fx.sizeT = S.dormida ? 0.55 : (S.falta ? 0.74 : (S.pres ? 1.12 : 1));
     Fx.heat += (Fx.heatT - Fx.heat) * Math.min(1, dt * 3.5);
     Fx.size += (Fx.sizeT - Fx.size) * Math.min(1, dt * 3);
     tx = P.dragging ? clamp(P.vx * 0.015, -4, 4) : (trk ? S.tx : S.lx);
@@ -953,8 +997,9 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     E.lx += (tx - E.lx) * k; E.ly += (ty - E.ly) * k;
     browL.setAttribute('transform', 'translate(0 ' + E.dy.toFixed(1) + ') rotate(' + E.brow.toFixed(1) + ' 80 134)');
     browR.setAttribute('transform', 'translate(0 ' + E.dy.toFixed(1) + ') rotate(' + (-E.brow).toFixed(1) + ' 120 134)');
-    lidL.setAttribute('transform', 'translate(80 150) rotate(' + E.lid.toFixed(1) + ') translate(0 ' + (-11 + E.cover * 22).toFixed(1) + ')');
-    lidR.setAttribute('transform', 'translate(120 150) rotate(' + (-E.lid).toFixed(1) + ') translate(0 ' + (-11 + E.cover * 22).toFixed(1) + ')');
+    cv = Math.max(E.cover, S.bl, S.chin * 0.3); cl = Math.max(cv, S.wk);
+    lidL.setAttribute('transform', 'translate(80 150) rotate(' + E.lid.toFixed(1) + ') translate(0 ' + (-11 + cl * 22).toFixed(1) + ')');
+    lidR.setAttribute('transform', 'translate(120 150) rotate(' + (-E.lid).toFixed(1) + ') translate(0 ' + (-11 + cv * 22).toFixed(1) + ')');
     pup.setAttribute('transform', 'translate(' + E.lx.toFixed(1) + ' ' + E.ly.toFixed(1) + ')');
     if (!mouthTimer) { rest = mouthRest(); if (rest !== S.mouth) { setMouth(rest); } }
   }
@@ -972,10 +1017,10 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     fCore.setAttribute('d', flamePath({ cx: 100, base: 220, H: 58 * hs, W: 15 * ws, t: T, ph: 4.4, sway: sw * 0.35, wob: 1.2 * fl, lick: fl }));
     go = (0.5 + 0.12 * Math.sin(T * 3.1) + h * 0.3) * (0.4 + 0.6 * Fx.size);
     glow.setAttribute('opacity', go.toFixed(2));
-    fy = 66 * (1 - hs); fk = Math.min(1.08, 0.6 + 0.4 * hs);
+    fy = 66 * (1 - hs) - 3 * S.chin; fk = Math.min(1.08, 0.6 + 0.4 * hs);
     face.setAttribute('transform', 'translate(' + (sw * 0.12).toFixed(1) + ' ' + fy.toFixed(1) + ') translate(100 160) scale(' + fk.toFixed(3) + ') translate(-100 -160)');
-    armL.setAttribute('transform', 'translate(40 168) rotate(' + (14 + S.al + 3 * Math.sin(T * 1.7)).toFixed(1) + ')');
-    armR.setAttribute('transform', 'translate(160 168) rotate(' + (-14 + S.ar - 3 * Math.sin(T * 1.9 + 1)).toFixed(1) + ')');
+    armL.setAttribute('transform', 'translate(40 168) rotate(' + (14 + S.al + S.jar * 30 + 3 * Math.sin(T * 1.7)).toFixed(1) + ')');
+    armR.setAttribute('transform', 'translate(160 168) rotate(' + (-14 + S.ar - S.jar * 30 - 3 * Math.sin(T * 1.9 + 1)).toFixed(1) + ')');
     if (hatEl.style.display === '') { hatEl.setAttribute('transform', 'translate(' + (100 + sw * 0.58).toFixed(1) + ' ' + (226 - 188 * hs * 0.78).toFixed(1) + ') rotate(' + (sw * 0.5).toFixed(1) + ')'); }
     chispas(dt, 226 - 188 * hs * 0.8, sw, h);
   }
@@ -1065,8 +1110,15 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     if (!libre()) { return; }
     bubble.className = 'off';
     setTimeout(function () {
+      var f;
       if (!libre()) { bubble.className = ''; return; }
-      hablar(nextFrase(), D.mascota, 0, false);
+      f = nextFrase();
+      if (SARC.indexOf(f) >= 0 && !P.dragging && !S.pres && act.className === '' && Date.now() >= S.ocup) {
+        accion('a-grunt', 450);
+        setTimeout(function () { if (libre()) { hablar(f, D.mascota, 0, false); } else { bubble.className = ''; } }, 400);
+        return;
+      }
+      hablar(f, D.mascota, 0, false);
     }, 400);
   }
   function arrancar() {
@@ -1096,7 +1148,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
   function ponerADormir() {
     if (talkTimer) { clearTimeout(talkTimer); talkTimer = 0; }
     if (mouthTimer) { clearInterval(mouthTimer); mouthTimer = 0; }
-    S.dormida = true;
+    S.dormida = true; S.falta = false; S.pres = false;
     wrap.className = 'sleeping';
     setEyes('closed'); setMouth('t1'); setArm(0, 0); S.lx = 0; S.ly = 0;
     poner('Zzz\u2026 zzz\u2026', 'Durmiendo', false);
@@ -1121,6 +1173,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
   }
   function estornudo() {
     if (D.sens !== 'off' && libre() && S.ojos === 'open' && !S.noche && !P.dragging && !drag) {
+      S.ocup = Date.now() + 4000;
       setEyes('closed'); setMouth('t2'); hablar('Ah… ah…', D.mascota, 1200, false);
       setTimeout(function () {
         var dir = Math.random() < 0.5 ? -1 : 1;
@@ -1213,12 +1266,13 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     var k, lv = [25, 50, 75];
     if (b < 0 || b <= a || S.celebrando) { return; }
     if (b >= 100 && !(D.metaHecha === hoyKey() && D.metaTxt === D.meta)) { celebrar(); return; }
+    lena();
     for (k = 2; k >= 0; k--) { if (b >= lv[k] && a < lv[k]) { animarse(); hablar('¡Vamos! Ya llevamos el ' + lv[k] + '% de la meta. ' + (k === 2 ? '¡Falta poco!' : 'Sigan así.'), D.mascota, 9000, false); return; } }
   }
   function fiesta(msg, tag) {
     if (S.celebrando) { return; }
-    S.celebrando = true;
-    P.dragging = false; drag = null;
+    S.celebrando = true; S.ocup = Date.now() + 11000;
+    P.dragging = false; drag = null; petClear();
     if (S.dormida) { despertarVisual(); }
     setEyes('happy'); setMood('happy', 0);
     hablar(msg, tag, 9000, false);
@@ -1232,6 +1286,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
       act.className = '';
       setEyes('open'); setMood('calm', 0); setArm(0, 0);
       evaluarSueno();
+      if (tag === 'Meta cumplida' && !S.dormida && !S.noche) { presumir(); }
     }, 6500);
   }
 
@@ -1251,6 +1306,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     var rapido = S.lastTap && now - S.lastTap < 1000, dd;
     if (D.sens === 'baja') { S.lastTap = now; accion('a-wiggle', 800); hablar(pick(MSG_SUAVE), D.mascota, 6000, false); return; }
     S.lastTap = now;
+    if (S.falta && !S.dormida) { avivarse(); return; }
     P.vx = (Math.random() < 0.5 ? -1 : 1) * (260 + S.golpes * 50); P.vy = -140;
     if (S.dormida) { despertarGrunon(); return; }
     S.golpes = (now - S.lastGolpe > 12000) ? 1 : S.golpes + 1;
@@ -1262,6 +1318,12 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     setTimeout(function () { if (S.ojos === 'closed' && !S.dormida && !S.celebrando) { setEyes('open'); } }, 330);
     setMood(moods[nivel - 1], tiempos[nivel - 1]);
     if (rapido && nivel < 3) { setMood('surprised', 1500); accion('a-hop', 800); setEyes('open'); hablar(pick(MSG_SUSTO), 'Regaño', 5000, true); return; }
+    if (nivel >= 2) {
+      S.hold = now + 1400;
+      setTimeout(ojosBlanco, 360);
+      setTimeout(function () { hablar(pick(MSG_G[nivel - 1]), 'Regaño', tiempos[nivel - 1] - 1000, true); }, 800);
+      return;
+    }
     hablar(pick(MSG_G[nivel - 1]), 'Regaño', tiempos[nivel - 1] - 1000, true);
   }
 
@@ -1275,6 +1337,8 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     var p = ptr(e), r = wrap.getBoundingClientRect();
     drag = { sx: p.x, sy: p.y, ox: P.x, oy: P.y, t0: Date.now(), moved: false,
              minX: -r.left + 2, maxX: window.innerWidth - r.right - 2, minY: -r.top + 2, maxY: window.innerHeight - r.bottom - 2 };
+    petClear();
+    if (D.sens === 'normal' && !S.dormida) { petT = setTimeout(caricia, 2000); }
     e.preventDefault();
   }
   function dMove(e) {
@@ -1283,7 +1347,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     e.preventDefault();
     if (!drag.moved) {
       if (Math.sqrt(dx * dx + dy * dy) < 9) { return; }
-      drag.moved = true; P.dragging = true;
+      drag.moved = true; P.dragging = true; petClear();
       if (S.dormida) { despertarGrunon(); }
       else if (now - S.dragMsgAt > 6000) { S.dragMsgAt = now; hablar(pick(MSG_ARRASTRE), D.mascota, 7000, false); }
       setMood('surprised', 90000);
@@ -1294,27 +1358,31 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
   function dEnd(e) {
     if (!drag) { return; }
     var d = drag, now = Date.now();
+    petClear();
     drag = null;
     if (e.cancelable) { e.preventDefault(); }
     if (d.moved) {
       P.dragging = false;
       P.vx = clamp(P.vx, -1400, 1400); P.vy = clamp(P.vy, -1400, 1400);
       setMood('annoyed', 2800);
+      if (D.sens === 'normal' && !S.dormida && !S.celebrando) { juez(); }
       if (now - S.dragMsgAt > 2500 && !S.dormida && !S.celebrando) { S.dragMsgAt = now; hablar(pick(MSG_SUELTA), D.mascota, 7000, false); }
     } else if (now - d.t0 < 600) { golpe(); }
   }
   function dCancel() {
+    petClear();
     if (drag && drag.moved) { P.dragging = false; setMood('calm', 0); }
     drag = null;
   }
 
   /* ---------- Reloj: avisos, apertura, ánimo y cierre ---------- */
   function disparar(e) {
+    S.ocup = Date.now() + 26000;
     if (e.tipo === 'cumple') { fiesta('¡Feliz cumpleaños, ' + e.texto + '! Que tengas un día increíble.', 'Cumpleaños'); }
-    else if (e.tipo === 'saludo') { saludar(); hablar(pick(MSG_AP), 'Apertura', 22000, true); }
+    else if (e.tipo === 'saludo') { saludar(); hablar(pick(MSG_AP), 'Apertura', 22000, true); setTimeout(guino, 2900); }
     else if (e.tipo === 'animo') { animarse(); hablar(pick(MSG_AN), '\u00c1nimo', 22000, true); }
-    else if (e.tipo === 'cierre') { despedirse(); hablar(pick(MSG_CI), 'Cierre', 22000, true); }
-    else { avisar(); hablar(e.texto, 'Aviso \u00b7 ' + fmtHM(e.min), 24000, true); }
+    else if (e.tipo === 'cierre') { despedirse(); hablar(pick(MSG_CI), 'Cierre', 22000, true); setTimeout(mirarReloj, 1500); }
+    else { S.hold = Date.now() + 1500; ojosBlanco(); setTimeout(function () { avisar(); hablar(e.texto, 'Aviso \u00b7 ' + fmtHM(e.min), 24000, true); }, 700); }
   }
   function eventos(min) {
     if (S.noche || S.celebrando || S.dormida) { return; }
@@ -1338,6 +1406,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     reloj();
     evaluarSueno(min);
     eventos(min);
+    revisarFalta(min);
   }
 
   /* ---------- Vida propia: parpadeo y mirar ---------- */
@@ -1352,9 +1421,9 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
   }
   function mirar() {
     setTimeout(function () {
-      if (S.ojos === 'open' && !S.dormida) {
+      if (S.ojos === 'open' && !S.dormida && Date.now() >= S.fijo) {
         S.lx = pick([-4, 4, -3, 3]); S.ly = Math.random() < 0.3 ? -3 : 0;
-        setTimeout(function () { S.lx = 0; S.ly = 0; }, 1100 + Math.random() * 800);
+        setTimeout(function () { if (Date.now() >= S.fijo) { S.lx = 0; S.ly = 0; } }, 1100 + Math.random() * 800);
       }
       mirar();
     }, 5000 + Math.random() * 7000);
@@ -1493,10 +1562,151 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     } catch (e) { $('err').textContent = 'La copia no es válida.'; }
   }
 
+  /* =====================================================================
+     GESTOS NUEVOS (todos baratos: un disparo, o piezas que ya se dibujan)
+     ===================================================================== */
+  /* Las ocasionales no se pisan con confeti, estornudo, cumpleaños ni avisos */
+  function puedeOca() {
+    var n = Date.now();
+    return !S.celebrando && !S.dormida && !S.noche && !S.yawn && !P.dragging && !drag && n >= S.hold && n >= S.ocup && act.className === '' && S.ojos === 'open';
+  }
+  function ocasional(pausa) {
+    var n = Date.now();
+    if (!puedeOca() || n - S.ultOca < pausa) { return false; }
+    S.ultOca = n;
+    return true;
+  }
+
+  /* 1. Caricia: dedo quieto 2 s sobre la llama (solo sensibilidad normal) */
+  var petT = 0;
+  function petClear() { if (petT) { clearTimeout(petT); petT = 0; } }
+  function caricia() {
+    petT = 0;
+    if (!drag || drag.moved || S.celebrando || S.dormida || D.sens !== 'normal') { return; }
+    S.golpes = 0; S.falta = false; S.lastTouch = Date.now();
+    setEyes('happy'); setMood('happy', 3000);
+    accion('a-purr', 1800);
+    if (libre()) { hablar(pick(MSG_CARICIA), D.mascota, 4000, false); }
+    setTimeout(function () { if (!S.celebrando && !S.dormida && S.ojos === 'happy') { setEyes('open'); } }, 2700);
+  }
+
+  /* 2. Falta de leña: 25 min sin toques en horario de trabajo (solo sensibilidad normal) */
+  function revisarFalta(min) {
+    var n = Date.now(), a = hm(D.ap), c = hm(D.ci), d0, ini;
+    if (D.sens !== 'normal' || S.noche || S.dormida) { S.falta = false; return; }
+    if (S.falta || a < 0 || c < 0 || min < a || min >= c) { return; }
+    d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    ini = Math.max(S.lastTouch, d0.getTime() + a * 60000);
+    if (n - ini < 25 * 60000) { return; }
+    if (!libre() || n < S.ocup || P.dragging || drag) { return; }
+    S.falta = true; S.ocup = n + 8000;
+    setMood('annoyed', 4000);
+    hablar(pick(MSG_FALTA), D.mascota, 7000, false);
+  }
+  /* 3. Avivarse: al tocarla estando sin leña (no cuenta como golpe) */
+  function avivarse() {
+    S.falta = false; S.lastTouch = Date.now(); S.ocup = Date.now() + 6000;
+    Fx.size = 1.15;
+    setEyes('happy'); setMood('happy', 2200);
+    setTimeout(function () { if (!S.celebrando && !S.dormida && S.ojos === 'happy') { setEyes('open'); } }, 1900);
+    accion('a-hop', 900);
+    hablar(pick(MSG_AVIVA), D.mascota, 5000, false);
+  }
+
+  /* 4. Ojos en blanco: sube las pupilas un instante (reutiliza las pupilas) */
+  function ojosBlanco() {
+    if (S.ojos !== 'open' || S.dormida) { return; }
+    S.fijo = Date.now() + 900; S.trUntil = 0; S.lx = 0; S.ly = -5.5;
+    setTimeout(function () { S.lx = 0; S.ly = 0; }, 750);
+  }
+
+  /* 6. Leño para la meta: un leño cae, ella lo come y crece un instante */
+  var lenaOn = false;
+  function lena() {
+    var el = $('lena');
+    if (lenaOn || S.dormida || S.celebrando) { return; }
+    lenaOn = true;
+    el.style.display = 'block'; el.className = ''; void el.offsetWidth; el.className = 'go';
+    setTimeout(function () { S.mastica = true; Fx.size = Math.max(Fx.size, 1) * 1.13; }, 1000);
+    setTimeout(function () { S.mastica = false; }, 1500);
+    setTimeout(function () { el.className = ''; el.style.display = 'none'; lenaOn = false; }, 1450);
+  }
+
+  /* 8. Parpadeo lento de fastidio y 12. Crepitar: ocasionales con pausa mínima */
+  function parpLentoLoop() {
+    setTimeout(function () {
+      if (ocasional(20000)) {
+        anim('blink', 1500, function (t) { S.bl = t < 0.3 ? t / 0.3 : (t < 0.62 ? 1 : (1 - t) / 0.38); }, function () { S.bl = 0; });
+      }
+      parpLentoLoop();
+    }, 70000 + Math.random() * 80000);
+  }
+  function crepitarLoop() {
+    setTimeout(function () {
+      if (Fx.size > 0.8 && ocasional(20000)) { rafaga(4); accion('a-crackle', 500); }
+      crepitarLoop();
+    }, 60000 + Math.random() * 60000);
+  }
+
+  /* 9. Mirar el reloj (esquina superior derecha) dos veces a la hora de cierre */
+  function mirarReloj() {
+    if (S.dormida || S.celebrando || S.ojos !== 'open') { return; }
+    S.fijo = Date.now() + 2600; S.trUntil = 0;
+    S.lx = 5; S.ly = -3.5;
+    setTimeout(function () { S.lx = 0; S.ly = 0; }, 650);
+    setTimeout(function () { S.lx = 5; S.ly = -3.5; }, 1050);
+    setTimeout(function () { S.lx = 0; S.ly = 0; }, 1700);
+  }
+
+  /* 11. Mirada de juez: al soltarla tras arrastrarla (ya entrecierra por el ánimo molesto) */
+  function juez() {
+    S.fijo = Date.now() + 2300; S.trUntil = 0;
+    S.lx = Math.random() < 0.5 ? -5 : 5; S.ly = 0.5;
+    setTimeout(function () { S.lx = 0; S.ly = 0; }, 2000);
+  }
+
+  /* 14. Presumida: al terminar la fiesta de la meta, 3 s de orgullo */
+  function presumir() {
+    S.pres = true; S.ocup = Date.now() + 4000;
+    setMood('happy', 3000);
+    hablar(pick(MSG_PRESUMIDA), D.mascota, 3000, false);
+    setTimeout(function () { S.pres = false; }, 3000);
+  }
+
+  /* 15. Guiño a la hora de apertura: solo el párpado izquierdo */
+  function guino() {
+    if (S.dormida || S.celebrando || S.ojos !== 'open' || P.dragging) { return; }
+    anim('wink', 900, function (t) { S.wk = t < 0.25 ? t / 0.25 : (t < 0.7 ? 1 : (1 - t) / 0.3); }, function () { S.wk = 0; });
+  }
+  function tocada() { S.lastTouch = Date.now(); }
+
   /* ---------- Toque largo (3 s) en la esquina ---------- */
   var press = null;
   function pressStart() { if (press) { clearTimeout(press); } press = setTimeout(function () { press = null; pinOpen(false); }, 3000); }
   function pressEnd() { if (press) { clearTimeout(press); press = null; } }
+
+  /* ---------- Medidor de FPS: solo existe si la dirección termina en ?fps ---------- */
+  function fpsMedidor() {
+    var el = document.createElement('div'), pg = 0, ll = 0, visto = -1, t0 = 0, hist = [];
+    el.style.cssText = 'position:fixed;left:1vmin;bottom:1vmin;z-index:40;pointer-events:none;font:11px/1.3 Menlo,Courier,monospace;color:#7cfc8a;background:rgba(0,0,0,0.55);padding:2px 5px;border-radius:4px;white-space:nowrap';
+    el.textContent = 'FPS ...';
+    document.body.appendChild(el);
+    function cuadro() {
+      var n = Date.now(), f, l, mn, i;
+      raf(cuadro);
+      pg++;
+      if (Fx.last !== visto) { visto = Fx.last; ll++; }
+      if (!t0) { t0 = n; return; }
+      if (n - t0 >= 1000) {
+        f = Math.round(pg * 1000 / (n - t0)); l = Math.round(ll * 1000 / (n - t0));
+        hist.push(l); if (hist.length > 10) { hist.shift(); }
+        mn = hist[0]; for (i = 1; i < hist.length; i++) { if (hist[i] < mn) { mn = hist[i]; } }
+        el.textContent = 'FPS ' + f + ' \u00b7 llama ' + l + ' \u00b7 m\u00edn10s ' + mn;
+        pg = 0; ll = 0; t0 = n;
+      }
+    }
+    raf(cuadro);
+  }
 
   function init() {
     var min, d = new Date(), i, rz;
@@ -1514,7 +1724,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     if (S.noche) { Fx.size = 0.55; ponerADormir(); } else { arrancar(); saludar(); }
     setInterval(tick, 15000);
     setTimeout(function () { eventos(new Date().getHours() * 60 + new Date().getMinutes()); }, 9000);
-    parpadeo(); mirar();
+    parpadeo(); mirar(); parpLentoLoop(); crepitarLoop();
     raf(bucle);
 
     dragEl.addEventListener('touchstart', dStart);
@@ -1547,6 +1757,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     $('bShow').addEventListener('click', copiaMostrar);
     $('bRacha').addEventListener('click', function () { var dd = dias(); if (dd > D.rec) { D.rec = dd; } D.ult = hoyKey(); save(); tarjetas(); $('err').textContent = 'Contador reiniciado.'; });
     document.addEventListener('touchstart', seguir); document.addEventListener('touchmove', seguir); document.addEventListener('mousemove', seguir);
+    document.addEventListener('touchstart', tocada); document.addEventListener('mousedown', tocada);
     document.addEventListener('touchend', function () { if (!wakeOn) { wakeStart(); } });
     document.addEventListener('click', function () { if (!wakeOn) { wakeStart(); } });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { wakeCheck(); } });
@@ -1557,6 +1768,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0b2545; color: #e
     var t0 = Date.now(); setInterval(function () { if (S.dormida && Date.now() - t0 > 3 * 3600000) { window.location.reload(); } }, 600000);
   }
   init();
+  if (/\?fps$/.test(window.location.href)) { fpsMedidor(); }
 })();
 </script>
 </body>
